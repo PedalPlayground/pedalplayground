@@ -1,3 +1,4 @@
+import { PLAN_NAME } from "../lib/support";
 import { useEffect, useState } from "react";
 import { openBillingPortal } from "../lib/billing";
 import { usernameAvailable, usernameFromEmail, usernameProblem } from "../lib/profiles";
@@ -191,13 +192,13 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
           {message && <p className="mt-2 text-sm text-ink-muted">{message}</p>}
           {billingEnabled && entitlements && (
             <div className="mt-4 rounded-control bg-surface-hover p-3">
-              <div className="text-sm font-medium">{entitlements.plan === "pro" ? "Pro" : "Free Plan"}</div>
+              <div className="text-sm font-medium">{entitlements.plan === "pro" ? PLAN_NAME : "Free Plan"}</div>
               <div className="mt-0.5 text-xs text-ink-muted">
                 {entitlements.plan === "pro"
                   ? entitlements.currentPeriodEnd
                     ? `${entitlements.cancelAtPeriodEnd ? "Ends" : "Renews"} ${new Date(entitlements.currentPeriodEnd).toLocaleDateString()}`
-                    : "Unlimited Playgrounds"
-                  : `${entitlements.playgroundCount} of ${entitlements.maxPlaygrounds ?? "unlimited"} playground${entitlements.maxPlaygrounds === 1 ? "" : "s"} used`}
+                    : "Unlimited boards"
+                  : `${entitlements.playgroundCount} of ${entitlements.maxPlaygrounds ?? "unlimited"} board${entitlements.maxPlaygrounds === 1 ? "" : "s"} used`}
               </div>
               {entitlements.plan === "pro" ? (
                 entitlements.status && (
@@ -213,7 +214,7 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
                   }}
                   className={`mt-2 ${linkButton}`}
                 >
-                  Upgrade to Pro
+                  Become a {PLAN_NAME}
                 </button>
               )}
             </div>

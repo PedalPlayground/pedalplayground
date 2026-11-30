@@ -3,44 +3,62 @@ import { useEffect, useState } from "react";
 import { fetchPrices, formatPrice, startCheckout, type Interval, type Prices } from "../lib/billing";
 import { useAuth } from "../store/auth";
 import { useCloud } from "../store/cloud";
+import { useBilling } from "../store/billing";
 import { useUi, type UpgradeReason } from "../store/ui";
+import { PLAN_NAME, supportHref, trackBeginCheckout } from "../lib/support";
+import { track } from "../lib/analytics";
 import { Modal } from "./Modal";
 
-// Fallback labels, for example "$4 / month", used only if prices can't be loaded from Stripe.
+// Fallback labels, for example "$5 / month", used only if prices can't be loaded from Stripe.
 const FALLBACK: Record<Interval, string | undefined> = {
   month: import.meta.env.VITE_PRO_PRICE_MONTHLY as string | undefined,
   year: import.meta.env.VITE_PRO_PRICE_YEARLY as string | undefined,
 };
 
 const HEADLINE: Record<UpgradeReason, string> = {
-  menu: "Upgrade to Pro",
-  limit: "You've Used Your Free Playgrounds",
-  save: "This Playground Isn't Saved to Your Account",
+  menu: `Become a ${PLAN_NAME}`,
+  limit: "You've Used Your Free Boards",
+  save: "This Board Isn't Saved to Your Account",
   avatar: "Use Any Pedal as Your Avatar",
   copy: "Make Your Own Copy",
 };
 
-const BLURB: Record<UpgradeReason, string> = {
-  menu: "Keep as many playgrounds as you like, saved to your account and available on every device.",
-  limit: "Free accounts keep 3 saved playgrounds. Pro lets you save as many as you like.",
-  save: "Free accounts keep 3 saved playgrounds, so changes to this one are only stored on this device. Pro saves them all.",
-  avatar: "Free accounts pick an avatar from our featured pedals. Pro lets you search the whole catalog for yours.",
-  copy: "Pro lets you copy any shared playground into your account and make it your own.",
-};
+/** Why it costs money, in Trav's voice: the cost comes first, the perks are the thank-you. */
+const WHY = "Pedal Playground is built and paid for by one person. Saving and sharing boards runs on paid servers, storage and a database, and those costs grow with every board.";
 
-const FREE = ["3 saved playgrounds", "Share your playgrounds", "Every pedal and pedalboard", "Custom pedals and boards", "Featured pedal avatars"];
-const PRO = ["Unlimited saved playgrounds", "Copy shared playgrounds", "Any catalog pedal as your avatar", "Everything in Free"];
+/** The reason-specific line. `free` is the free plan's board limit. */
+function blurb(reason: UpgradeReason, free: number) {
+  const boards = `${free} board${free === 1 ? "" : "s"}`;
+  switch (reason) {
+    case "menu":
+      return `${WHY} ${PLAN_NAME}s cover those costs and keep the core tool free for everyone.`;
+    case "limit":
+      return `Free accounts get ${boards}, since every saved board costs storage. ${PLAN_NAME}s get unlimited boards and help keep Pedal Playground running.`;
+    case "save":
+      return `Free accounts keep ${boards}, since every saved board costs storage, so changes to this one are only stored on this device. ${PLAN_NAME}s save them all.`;
+    case "avatar":
+      return `Free accounts pick an avatar from our featured pedals. ${PLAN_NAME}s can search the whole catalog for theirs.`;
+    case "copy":
+      return `${PLAN_NAME}s can copy any shared board into their account and make it their own.`;
+  }
+}
+
+/** The free plan's board limit when entitlements haven't loaded (matches `plan_limits`). */
+export const FREE_BOARDS = 4;
+
+export const freeFeatures = (free: number) => [`${free} saved boards`, "Share your boards", "Every pedal and pedalboard", "Custom pedals and boards", "Featured pedal avatars"];
+export const SUPPORTER_PERKS = ["Unlimited saved boards", "Copy anyone's shared board", "Any catalog pedal as your avatar", "Keeps Pedal Playground free for everyone"];
 
 interface PriceLabels {
   /** The price for each billing period, e.g. "$4 / month". */
   period: Record<Interval, string | undefined>;
   /** The annual plan's monthly equivalent and saving, e.g. "$3.33 / month, save 17%". */
   yearNote?: string;
-  /** One line for the Pro card, e.g. "$4 / month or $40 / year". */
+  /** One line for the Supporter card, e.g. "$4 / month or $40 / year". */
   summary?: string;
 }
 
-function priceLabels(prices: Prices | null): PriceLabels {
+export function priceLabels(prices: Prices | null): PriceLabels {
   const m = prices?.month;
   const y = prices?.year;
   const period = {
@@ -57,7 +75,7 @@ function priceLabels(prices: Prices | null): PriceLabels {
   return { period, yearNote, summary };
 }
 
-function Feature({ children }: { children: string }) {
+export function Feature({ children }: { children: string }) {
   return (
     <li className="flex items-start gap-2 text-sm">
       <Check size={14} className="mt-0.5 shrink-0 text-brand" />
@@ -74,6 +92,7 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [prices, setPrices] = useState<Prices | null>(null);
+  const free = useBilling((b) => b.entitlements?.maxPlaygrounds) ?? FREE_BOARDS;
 
   useEffect(() => {
     if (!reason) return;
@@ -92,6 +111,7 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
   const checkout = async () => {
     setBusy(true);
     setError(null);
+    trackBeginCheckout(interval, reason, prices?.[interval]);
     try {
       await startCheckout(interval); // navigates away on success
     } catch (e) {
@@ -107,25 +127,25 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
 
   return (
     <Modal title={HEADLINE[reason]} onClose={closeUpgrade} wide>
-      <p className="mb-4 text-sm text-ink-muted">{BLURB[reason]}</p>
+      <p className="mb-4 text-sm text-ink-muted">{blurb(reason, free)}</p>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-2">
         <div className="rounded-control border border-line p-3">
           <div className="mb-2 text-sm font-semibold">Free</div>
-          <ul className="space-y-1.5">{FREE.map((f) => <Feature key={f}>{f}</Feature>)}</ul>
+          <ul className="space-y-1.5">{freeFeatures(free).map((f) => <Feature key={f}>{f}</Feature>)}</ul>
         </div>
         <div className="rounded-control border-2 border-brand p-3">
           <div className="mb-2 flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold">Pro</span>
+            <span className="text-sm font-semibold">{PLAN_NAME}</span>
             {labels.summary && <span className="animate-fade text-xs text-ink-muted">{labels.summary}</span>}
           </div>
-          <ul className="space-y-1.5">{PRO.map((f) => <Feature key={f}>{f}</Feature>)}</ul>
+          <ul className="space-y-1.5">{SUPPORTER_PERKS.map((f) => <Feature key={f}>{f}</Feature>)}</ul>
         </div>
       </div>
 
       {!user ? (
         <>
-          <p className="mb-3 text-sm text-ink-muted">Sign in first so Pro is attached to your account.</p>
+          <p className="mb-3 text-sm text-ink-muted">Sign in first so your support is attached to your account.</p>
           <button onClick={() => { closeUpgrade(); onSignIn(); }} className="h-9 w-full btn-primary">
             Sign In
           </button>
@@ -168,7 +188,10 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
             Start an Unsaved Canvas Instead
           </button>
         ) : (
-          <span />
+          // Many people prefer a one-time gift to a subscription.
+          <a href={supportHref("upgrade_dialog", "#gift")} onClick={() => track("support_nudge_click", { from: "upgrade_dialog" })} className="text-ink-muted hover:text-ink hover:underline">
+            Give a One-Time Gift Instead
+          </a>
         )}
         <button onClick={closeUpgrade} className="text-ink-muted hover:text-ink">
           Not Now

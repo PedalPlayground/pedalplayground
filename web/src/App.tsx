@@ -1,3 +1,4 @@
+import { PLAN_NAME, trackCheckoutResult } from "./lib/support";
 import { withTool } from "./lib/analytics";
 import { useEffect, useState } from "react";
 import { trackPage } from "./lib/analytics";
@@ -15,7 +16,7 @@ import { AvatarDialog } from "./components/AvatarDialog";
 import { AvatarMenu, GuestMenu } from "./components/AvatarMenu";
 import { SettingsMenu } from "./components/SettingsMenu";
 import { GuestButtons, SiteHeader } from "./components/SiteTabs";
-import { MadeBy } from "./components/MadeBy";
+import { SupportNudge } from "./components/SupportNudge";
 import { ModeRail } from "./components/ModeRail";
 import { PlaygroundsDialog } from "./components/PlaygroundsDialog";
 import { BoardLabel, BuildsMenu } from "./components/PlaygroundSwitcher";
@@ -147,6 +148,8 @@ export function App() {
   const [emailLink] = useState(readEmailLinkParams);
   const [confirming, setConfirming] = useState(!!emailLink);
   const [billingReturn, setBillingReturn] = useState(readBillingReturn);
+  // Leaving Stripe Checkout without paying is part of the supporter funnel too.
+  useEffect(() => void (billingReturn === "canceled" && trackCheckoutResult("canceled")), []);
 
   // First visit on this device: once nothing else is asking for attention, show the tour after the UI settles.
   const startTour = useUi((u) => u.startTour);
@@ -253,7 +256,7 @@ export function App() {
             <>
               {canUpgrade && (
                 <button onClick={() => openUpgrade("menu")} data-tour="pro" className={`${headerButton} mr-2 max-sm:hidden`}>
-                  Get Pro
+                  Become a {PLAN_NAME}
                 </button>
               )}
               <AvatarMenu onAccount={() => setDialog("account")} onChangeAvatar={() => setDialog("avatar")} />
@@ -293,8 +296,8 @@ export function App() {
                   <EmptyAddGear />
                 </>
               )}
-              {/* Phones keep it above the toolbar instead, since the toolbar spans the bottom edge there. */}
-              <MadeBy className="absolute bottom-[calc(1rem+5px+env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] z-10 max-md:hidden" />
+              {/* The ask to help cover costs (it replaced the credit line). Phones have it in Settings instead. */}
+              <SupportNudge from="canvas" className="absolute z-10 bottom-[calc(1rem+env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))]" />
               {/* Paired with the Settings cog in the lower-right corner. */}
               <ScaleKey end className="absolute bottom-[calc(1rem+5px+env(safe-area-inset-bottom))] right-[calc(max(1rem,env(safe-area-inset-right))+40px)] z-10 max-md:hidden" />
               {wide ? (

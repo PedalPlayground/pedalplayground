@@ -2,12 +2,15 @@
 // Card details are entered on Stripe's hosted page; this code never sees them.
 import { ACTIVE_STATUSES, admin, HttpError, requireUser, siteUrl, stripe } from "../_shared/clients.ts";
 import { handler } from "../_shared/http.ts";
+import { supporterPrices } from "../_shared/prices.ts";
 
 Deno.serve(
   handler(async (req) => {
     const user = await requireUser(req);
     const body = await req.json().catch(() => ({}));
-    const price = body.interval === "year" ? Deno.env.get("STRIPE_PRICE_YEARLY") : Deno.env.get("STRIPE_PRICE_MONTHLY");
+    // Found by lookup key in Stripe (see _shared/prices.ts), so it always matches what get-prices shows.
+    const prices = await supporterPrices();
+    const price = (body.interval === "year" ? prices.year : prices.month)?.id;
     if (!price) throw new HttpError(500, "Pricing isn't configured yet.");
 
     const { data: row, error } = await admin

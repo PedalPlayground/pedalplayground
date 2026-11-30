@@ -8,6 +8,17 @@ import { menuItem, Segmented } from "./SettingsMenu";
 import { PedalAvatar } from "./PedalAvatar";
 import { useState, type ReactNode } from "react";
 import { SuggestGearDialog, type SuggestTab } from "./SuggestGearDialog";
+import { supportHref } from "../lib/support";
+import { track } from "../lib/analytics";
+
+/** The Support page, for everyone who isn't a supporter yet (signed in or not). */
+const supportItem = (
+  <Dropdown.Item asChild className={`${menuItem} text-brand`}>
+    <a href={supportHref("account_menu")} onClick={() => track("support_nudge_click", { from: "account_menu" })}>
+      Support Pedal Playground
+    </a>
+  </Dropdown.Item>
+);
 
 const menuContent =
   "animate-menu z-50 min-w-56 rounded-panel bg-surface p-1.5 shadow-float max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto overscroll-contain";
@@ -86,6 +97,8 @@ export function GuestMenu({ onSignIn }: { onSignIn: () => void }) {
             <PrefRows />
             {separator}
             {suggestItems("new")}
+            {separator}
+            {supportItem}
           </Dropdown.Content>
         </Dropdown.Portal>
       </Dropdown.Root>
@@ -107,7 +120,6 @@ export function AvatarMenu({
 }) {
   const { user, signOut } = useAuth();
   const { entitlements, billingEnabled } = useBilling();
-  const openUpgrade = useUi((u) => u.openUpgrade);
   const avatar = useUi((u) => u.avatar);
   const [suggestItems, suggestDialog] = useSuggest(onAccount);
 
@@ -132,16 +144,12 @@ export function AvatarMenu({
           <Dropdown.Item className={menuItem} onSelect={onAccount}>
             Account
           </Dropdown.Item>
-          {billingEnabled && entitlements && (
-            entitlements.plan === "pro" ? (
-              <Dropdown.Item className={menuItem} onSelect={() => void openBillingPortal().catch((e: Error) => window.alert(e.message))}>
-                Manage Subscription
-              </Dropdown.Item>
-            ) : (
-              <Dropdown.Item className={`${menuItem} text-brand`} onSelect={() => openUpgrade("menu")}>
-                Upgrade to Pro
-              </Dropdown.Item>
-            )
+          {billingEnabled && entitlements?.plan === "pro" ? (
+            <Dropdown.Item className={menuItem} onSelect={() => void openBillingPortal().catch((e: Error) => window.alert(e.message))}>
+              Manage Subscription
+            </Dropdown.Item>
+          ) : (
+            supportItem
           )}
           <Dropdown.Item className={menuItem} onSelect={onChangeAvatar}>
             Change Avatar…

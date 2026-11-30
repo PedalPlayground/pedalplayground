@@ -10,12 +10,12 @@ export type Mode = "playground" | "signal" | "list";
 export const SHOW_MODES = false;
 
 /**
- * Pro is hidden for the launch: no Get Pro button, Pro badges, upgrade dialogs, plan details, or Pro step in the tour,
+ * The Supporter plan (called pro in code). Turned on 2026-11-30. Off hides it: no Become a Supporter button, plan badges, upgrade dialogs, plan details, or Pro step in the tour,
  * and nothing is gated in the app (avatar search and shared-board copies open to everyone). The billing code and
  * database stay in place, so turning this on brings it all back. Note the database still enforces the free playground
  * limit until `plan_limits` is changed.
  */
-export const SHOW_PRO = false;
+export const SHOW_PRO = true;
 export type Tool = "hand" | "select";
 export type Units = "in" | "mm";
 export type Theme = "system" | "light" | "dark";

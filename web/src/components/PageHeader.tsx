@@ -12,6 +12,7 @@ import { BuildsMenu } from "./PlaygroundSwitcher";
 import { LegalDialog } from "./LegalDialog";
 import { SetPasswordDialog } from "./SetPasswordForm";
 import { StandingNotice } from "./StandingNotice";
+import { SupportNudge } from "./SupportNudge";
 import { TooltipLayer } from "./Tooltip";
 import { GuestButtons, SiteHeader, type SitePage } from "./SiteTabs";
 import { UpgradeDialog } from "./UpgradeDialog";
@@ -75,6 +76,11 @@ export function PageHeader({ current, dialog, setDialog }: { current: SitePage; 
       <LegalDialog />
       {/* A flag an editor put on this account, shown once (also on the playground). */}
       <StandingNotice />
+      {/* The ask to help cover costs, floating in the lower-left corner of Gallery and Gear (the playground has it on
+          its canvas; Admin and the Support page itself don't need it). */}
+      {(current === "gallery" || current === "gear") && (
+        <SupportNudge from={current} className="fixed z-30 bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-[max(1.25rem,env(safe-area-inset-left))]" />
+      )}
       {/* Tooltips from tip(), like the playground's. */}
       <TooltipLayer />
     </>
