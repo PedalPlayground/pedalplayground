@@ -31,8 +31,9 @@ App ◀── my_entitlements() (plan, limit, usage) ─────────
 
 `/support/` (`web/src/support/SupportApp.tsx`) explains the running costs in Trav's voice, then offers the Supporter
 plan (opens the upgrade dialog) and a one-time PayPal gift ($5, $10, $25 or any amount; `lib/support.ts`). While
-`SHOW_PRO` is off it leads with the gift and says plans are coming soon. Links to it: the canvas nudge in the lower-left
-corner (`SupportNudge`, tablets and up, where the "Made with love" credit was), "Help Keep It Free" in Settings on
+`SHOW_PRO` is off it leads with the gift and says plans are coming soon. Links to it: the nudge card in the lower-left
+corner (`SupportNudge`, tablets and up: on the canvas where the "Made with love" credit was, and floating over Gallery
+and Gear; its X hides it for 30 days in that browser, `pp:support-nudge-dismissed`), "Help Keep It Free" in Settings on
 phones, "Support Pedal Playground" in the account and guest menus, and "Give a One-Time Gift Instead" in the upgrade
 dialog. Supporters see none of them. Each link adds `?from=` so analytics can tell them apart.
 

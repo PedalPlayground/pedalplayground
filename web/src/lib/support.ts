@@ -19,12 +19,12 @@ export const PLAN_NAME = "Supporter";
 
 /*
  * The supporter funnel in Google Analytics (see docs/deploy-beta.md → Analytics):
- * support_nudge_view → support_nudge_click → support_page_view → support_subscribe_click or support_gift_click →
+ * support_nudge_view → support_nudge_click (or support_nudge_dismiss) → support_page_view → support_subscribe_click or support_gift_click →
  * upgrade_opened → begin_checkout → purchase (or checkout_canceled).
  */
 
 /** Where someone came to the Support page from, carried in its address as ?from=. */
-export type SupportFrom = "canvas" | "settings" | "account_menu" | "upgrade_dialog";
+export type SupportFrom = "canvas" | "gallery" | "gear" | "settings" | "account_menu" | "upgrade_dialog";
 
 /** The Support page, marked with where the link was. */
 export const supportHref = (from: SupportFrom, hash = "") => `${SUPPORT_URL}?from=${from}${hash}`;
@@ -36,11 +36,11 @@ export function readSupportFrom(): string {
 }
 
 let nudgeSeen = false;
-/** The canvas nudge was shown: counted once per page load. */
-export function trackNudgeView() {
+/** The nudge was shown: counted once per page load. */
+export function trackNudgeView(from: SupportFrom) {
   if (nudgeSeen) return;
   nudgeSeen = true;
-  track("support_nudge_view", { from: "canvas" });
+  track("support_nudge_view", { from });
 }
 
 const CHECKOUT_KEY = "pp:checkout";

@@ -180,7 +180,8 @@ event-scoped custom dimension (Admin → Custom definitions). Mark `sign_up` and
 want them as conversions.
 
 **Supporter funnel.** In order: `support_nudge_view` (the canvas nudge was shown, once per page load),
-`support_nudge_click` (`from`: `canvas`, `settings`, `account_menu` or `upgrade_dialog`), `support_page_view` (`from`,
+`support_nudge_click` (`from`: `canvas`, `gallery`, `gear`, `settings`, `account_menu` or `upgrade_dialog`) or
+`support_nudge_dismiss` (`from`), `support_page_view` (`from`,
 or `direct`), then `support_gift_click` (`amount`: 5, 10, 25 or `other`; PayPal can't report back whether the gift
 went through) or `support_subscribe_click`, then `upgrade_opened` (`reason`), `begin_checkout` (`interval`, `reason`,
 `value`, `currency`), and back from Stripe either `purchase` (sent once the plan is confirmed, with `transaction_id`,
