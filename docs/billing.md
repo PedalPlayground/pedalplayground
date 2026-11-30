@@ -17,9 +17,12 @@ App ◀── my_entitlements() (plan, limit, usage) ─────────
 - `supabase/migrations/20261023000000_billing.sql`: `plan_limits`, `subscriptions`, `user_plan()`,
   the limit trigger on `playgrounds`, and `my_entitlements()`.
 - `supabase/functions/`: `create-checkout-session`, `create-portal-session`, `stripe-webhook`, `get-prices`.
-- The upgrade dialog shows prices from `get-prices`, which reads the same `STRIPE_PRICE_*` IDs from Stripe (cached
-  for 10 minutes per function instance). Change a price in Stripe, point the secret at the new price ID, and the
-  dialog follows.
+- **Prices live only in Stripe.** `get-prices` and `create-checkout-session` find them by lookup key
+  (`supporter_monthly`, `supporter_yearly`; `supabase/functions/_shared/prices.ts`), cached for a minute. To change a
+  price: add a new price to the Supporter product in Stripe, give it the same lookup key under Advanced options and tick
+  "Transfer lookup key", then archive the old price. Nothing changes in Supabase. Existing subscribers stay on their
+  old price until you move them. `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY` are only a fallback for a period with
+  no lookup key.
 - The **database enforces the limit**, not the UI: inserting a playground past the limit fails with
   HTTP 402 (`playground_limit_reached`). The UI only reads `my_entitlements()` to explain it nicely.
 - The webhook is the only writer of `subscriptions`. Clients can read their own row and nothing else.
