@@ -33,6 +33,8 @@ The flow: a player inserts a `catalog_submissions` row and uploads its image to
 updates the `catalog_items` row with `needs_render = true`. The editor page then calls the `catalog-publish`
 function, which starts the workflow. The workflow builds the files into `catalog-public`, rewrites
 `catalog-public/catalog.json`, then copies the new images and `catalog.json` to `/catalog/` on each server.
+The function answers with the run's GitHub page (`run_url`), and the editor's "Publishing now" alert links to it
+("Watch it on GitHub"). If the run can't be found within a few seconds, the link goes to the workflow's list of runs.
 
 Why a GitHub Action and not an Edge Function for the images: image encoding uses sharp, a native library that
 can't run in Supabase's Deno functions, and the same code already builds the repo catalog.
@@ -175,10 +177,25 @@ Only accounts in `catalog_editors` get past the sign-in check; everyone else see
   through and red guides at the new item's top and bottom. Clicking a size copies its dimensions. **Copy From…** (by the size fields) searches the catalog and copies an item's brand and
   size, plus power and type when ticked. On the Catalog tab, **Duplicate** opens Add (`/editor/#add?from=<key>`) with
   that item's kind, brand and size.
-- **Queue:** pending and sent-back submissions, oldest first. Fix any field or replace the photo, then Approve,
-  Needs changes (the note goes to the submitter) or Reject. Players file these with **Suggest Gear** (`components/SuggestGearDialog.tsx`, `lib/suggestions.ts`): the Gear page's Suggest Gear bento tile and Add Gear's "Suggest it for the catalog" (under Make Your Own, and on a search with no matches). It has three tabs. **New Gear**: the Admin form's fields (kind, brand, name, size, power, types) plus a required photo and an optional note. **Wrong Info**: search the catalog, pick an item, and correct its prefilled fields (a new photo is optional); it's filed as a correction (`target_key`). **Report a Bug**: a description, saved with the page address and browser in `bug_reports` (migration `20261108120000_bug_reports.sql`), listed under Admin › Moderation › Bug Reports with a Close button. Signed out, it asks to sign in.
+- **Queue:** pending and sent-back submissions, oldest first. Each row shows the uploaded photo (a correction that
+  keeps its photo shows the live one, faded), colored labels (New, Correction, Pedalboard, Sent back), the submitter's
+  username and date, and the photo checks as icons (resolution, shape, cutout, duplicates: green passed, amber needs a
+  look, faint not run). The open submission shows who sent it with their history (totals by outcome and their latest
+  submissions, approved ones linking to the item), and links in the submitter's note are clickable. Beside the photo button, **Find PNGs** opens
+  Google Images for the brand and name, PNGs only (on Queue, Add and Catalog, since they share the form). Fix any field or
+  replace the photo, then Approve, Needs changes (the note goes to the submitter), Resolved (dealt with another way, so
+  it leaves the queue; the note is optional; needs migration `20261110000000_submission_resolved.sql`) or Reject. Players file these with **Suggest Gear** (`components/SuggestGearDialog.tsx`, `lib/suggestions.ts`): the Gear page's Suggest Gear bento tile and Add Gear's "Suggest it for the catalog" (under Make Your Own, and on a search with no matches). It has three tabs. **New Gear**: the Admin form's fields (kind, brand, name, size, power, types) plus a required photo and an optional note. **Wrong Info**: search the catalog, pick an item, and correct its prefilled fields (a new photo is optional); it's filed as a correction (`target_key`). **Report a Bug**: a description, saved with the page address and browser in `bug_reports` (migration `20261108120000_bug_reports.sql`), listed under Admin › Moderation › Bug Reports with a Close button. Signed out, it asks to sign in.
 - **Add:** a new pedal or pedalboard straight into the catalog.
-- **Catalog** (the old Types tab is part of it; `#types` opens it): the Gear page's filters in a sidebar (All Items,
+- **Types** (admins only; editors following `#types` get Catalog): the pedal types list (`pedal_types`, migration
+  `20261113000000_pedal_types.sql`). Add a type (at the end), rename one, reorder with the arrows, or remove one and
+  move its pedals to another type (or let them just lose it). Rename and remove change every catalog item and
+  submission with that type, archived ones too, through admin-only functions (`add_pedal_type`, `rename_pedal_type`,
+  `remove_pedal_type`, `reorder_pedal_types`); a trigger checks every item's types against the table. Publish copies
+  the list into catalog.json (`pedalTypes`), and the app reads it from there with `usePedalTypes()`
+  (`lib/pedalTypes.ts`), falling back to `PEDAL_TYPES` in `lib/specs.ts` when it's missing. Boards that set a type
+  in their Equipment List keep the old name after a rename. The Gear page's code names Tuner, Volume / Expression and
+  Utility (kept out of Hot), so renaming those needs a code change too.
+- **Catalog**: the Gear page's filters in a sidebar (All Items,
   Pedals, Pedalboards, No type and each pedal type by count, Live / Archived, brands with a search icon, each list
   collapsed with Show more), a search, and the matching items. Each pedal row has its types as a combo box (the first
   chip is the main type; type to add, drag or Alt+arrow to reorder, X or Backspace to remove) that saves on change.

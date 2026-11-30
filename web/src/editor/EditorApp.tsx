@@ -9,20 +9,23 @@ import { primaryButton, secondaryButton } from "./ItemEditor";
 import { ModerationTab } from "./ModerationTab";
 import { NewsTab } from "./NewsTab";
 import { QueueTab } from "./QueueTab";
+import { TypesTab } from "./TypesTab";
 
-type Tab = "queue" | "add" | "catalog" | "news" | "moderation";
-const TABS: Tab[] = ["queue", "add", "catalog", "news", "moderation"];
+type Tab = "queue" | "add" | "catalog" | "types" | "news" | "moderation";
+const TABS: Tab[] = ["queue", "add", "catalog", "types", "news", "moderation"];
+/** Tabs only admins get (the database checks too); editors who follow a link to one land on another. */
+const ADMIN_TABS: Partial<Record<Tab, Tab>> = { news: "queue", types: "catalog" };
 /** The tab in the address (/editor/#news, or #add?from=<key> for Duplicate), so links can open a tab and reloads stay on it. */
 const tabFromHash = (): Tab => {
   const h = window.location.hash.split("?")[0];
-  // The Types tab is part of Catalog now.
-  if (h === "#types") return "catalog";
   return TABS.find((t) => `#${t}` === h) ?? "queue";
 };
 
 export interface Notice {
   text: string;
   error?: boolean;
+  /** A link after the text, opened in a new tab (the publish run on GitHub). */
+  link?: { href: string; label: string };
 }
 
 export interface PublishState {
@@ -34,7 +37,7 @@ export interface PublishState {
 }
 
 /** "Approved X." plus how the publish went. */
-export const withPublish = (done: string, p: Notice): Notice => ({ text: `${done} ${p.text}`, error: p.error });
+export const withPublish = (done: string, p: Notice): Notice => ({ ...p, text: `${done} ${p.text}` });
 
 /** The catalog editor at /editor/: only accounts in catalog_editors get past the gate. */
 export function EditorApp() {
@@ -82,12 +85,16 @@ export function EditorApp() {
     return () => clearInterval(t);
   }, [allowed]);
 
+  const [publishing, setPublishing] = useState(false);
   const runPublish = async (): Promise<Notice> => {
-    const problem = await publish();
+    setPublishing(true);
+    const result = await publish().finally(() => setPublishing(false));
     pendingBuilds().then(setWaiting, () => undefined);
-    return problem
-      ? { text: `The publish didn't start (${problem}). Use Publish now to retry.`, error: true }
-      : { text: "Publishing now: it's live on the site in a few minutes." };
+    if ("error" in result) return { text: `The publish didn't start (${result.error}). Use Publish now to retry.`, error: true };
+    return {
+      text: "Publishing now: it's live on the site in a few minutes.",
+      link: result.runUrl ? { href: result.runUrl, label: "Watch it on GitHub" } : undefined,
+    };
   };
   const publisher: PublishState = { run: runPublish };
 
@@ -109,8 +116,8 @@ export function EditorApp() {
       </Shell>
     );
 
-  // News is for admins.
-  const shown: Tab = tab === "news" && !admin ? "queue" : tab;
+  // News and Types are for admins. (Editors with an old #types link, from when Types was part of Catalog, get Catalog.)
+  const shown: Tab = !admin && ADMIN_TABS[tab] ? ADMIN_TABS[tab] : tab;
   const tabButton = (t: Tab, label: string) => (
     <button
       type="button"
@@ -127,10 +134,11 @@ export function EditorApp() {
       header={header}
       bar={
         <>
-          <nav className="flex gap-1">
+          <nav className="flex flex-wrap gap-1">
             {tabButton("queue", "Queue")}
             {tabButton("add", "Add")}
             {tabButton("catalog", "Catalog")}
+            {admin && tabButton("types", "Types")}
             {admin && tabButton("news", "News")}
             {tabButton("moderation", "Moderation")}
           </nav>
@@ -140,8 +148,8 @@ export function EditorApp() {
                 {waiting} {waiting === 1 ? "image" : "images"} waiting to build
               </span>
             )}
-            <button type="button" className={secondaryButton} onClick={() => runPublish().then(setNotice)}>
-              Publish now
+            <button type="button" className={secondaryButton} disabled={publishing} onClick={() => runPublish().then(setNotice)}>
+              {publishing ? "Publishing…" : "Publish now"}
             </button>
           </div>
         </>
@@ -152,7 +160,17 @@ export function EditorApp() {
           role="status"
           className={`mb-5 flex items-start justify-between gap-3 rounded-panel border px-3 py-2 text-[13px] ${notice.error ? "border-danger/40 text-danger" : "border-line text-ink"}`}
         >
-          <span>{notice.text}</span>
+          <span>
+            {notice.text}
+            {notice.link && (
+              <>
+                {" "}
+                <a href={notice.link.href} target="_blank" rel="noreferrer noopener" className="font-semibold text-brand underline underline-offset-2 hover:no-underline">
+                  {notice.link.label}
+                </a>
+              </>
+            )}
+          </span>
           <button type="button" className="text-ink-muted hover:text-ink" onClick={() => setNotice(null)} aria-label="Dismiss">
             ×
           </button>
@@ -161,6 +179,7 @@ export function EditorApp() {
       {shown === "queue" && <QueueTab manifest={manifest} publisher={publisher} setNotice={setNotice} />}
       {shown === "add" && <AddTab manifest={manifest} publisher={publisher} setNotice={setNotice} userId={user.id} />}
       {shown === "news" && <NewsTab setNotice={setNotice} />}
+      {shown === "types" && <TypesTab manifest={manifest} publisher={publisher} setNotice={setNotice} />}
       {shown === "moderation" && <ModerationTab setNotice={setNotice} isAdmin={admin} />}
       {shown === "catalog" && <CatalogTab manifest={manifest} publisher={publisher} setNotice={setNotice} userId={user.id} />}
     </Shell>

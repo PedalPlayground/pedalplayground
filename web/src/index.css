@@ -46,6 +46,8 @@
   --color-positive: #0b8462;
   --color-danger: #d63d52;
   --color-warning: #a86605;
+  /* The Founding Supporter crown. */
+  --color-gold: #b8860b;
   --color-neutral: #2a78b5;
   /* Accents: orchid (group halos), flamingo (snap and size guides), tangerine, lagoon. */
   --color-group: #9b4ee0;
@@ -107,6 +109,7 @@
     --color-positive: #3dcf9f;
     --color-danger: #ff7b88;
     --color-warning: #f3b53f;
+    --color-gold: #f2c14e;
     --color-neutral: #6cb6ef;
     --color-group: #c08bff;
     --color-guide: #ff73ad;
@@ -146,6 +149,7 @@
   --color-positive: #3dcf9f;
   --color-danger: #ff7b88;
   --color-warning: #f3b53f;
+  --color-gold: #f2c14e;
   --color-neutral: #6cb6ef;
   --color-group: #c08bff;
   --color-guide: #ff73ad;
@@ -284,18 +288,20 @@ select {
   .btn-primary:hover:not(:disabled) {
     background-color: var(--color-brand-hover);
   }
-  .btn-primary:active:not(:disabled) {
+  .btn-primary:active:not(:disabled):not([aria-expanded="true"]) {
     transform: scale(0.97);
   }
   .btn-primary:disabled {
     opacity: 0.5;
   }
 
-  /* Pressed state for buttons: a quick squeeze. Colors come from each button's own classes. */
+  /* Pressed state for buttons: a quick squeeze. Colors come from each button's own classes. A button whose menu is
+     open doesn't squeeze: the menu is placed from the button's size, and measuring it mid-squeeze nudged the menu
+     sideways (most visibly on the first open, which renders slower). */
   .press {
     transition: transform 0.12s ease-out, background-color 0.15s, color 0.15s;
   }
-  .press:active:not(:disabled) {
+  .press:active:not(:disabled):not([aria-expanded="true"]) {
     transform: scale(0.92);
   }
 }

@@ -1,4 +1,5 @@
 import { EyeOff, Flag, Heart, MessageCircle, Plus, Search } from "lucide-react";
+import { chip } from "../components/chip";
 import { useEffect, useRef, useState } from "react";
 import { fetchShared, PLAYGROUND_TYPES, type PlaygroundType } from "../lib/cloud";
 import { boardUrl, fetchGalleryBoards, searchedUser, GALLERY_PAGE_SIZE, readGalleryReturn, saveGalleryReturn, setGalleryHidden, setGalleryLike, type GalleryBoard, type GallerySort } from "../lib/gallery";
@@ -12,7 +13,7 @@ import { useRestriction } from "../store/standing";
 import { useAuth } from "../store/auth";
 import { tip } from "../components/Tooltip";
 import { track, trackPage } from "../lib/analytics";
-import { RoleBadges, teamRole, nameLink } from "../components/RoleBadge";
+import { RoleBadgesSlot, nameLink } from "../components/RoleBadge";
 import { LabeledSelect } from "../components/LabeledSelect";
 import { DensitySwitch, useDensity, type Density } from "../components/DensitySwitch";
 
@@ -30,9 +31,6 @@ const GRID: Record<Density, string> = {
   medium: "grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5",
   small: "grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6",
 };
-
-const chip = (on: boolean) =>
-  `press h-8 shrink-0 rounded-full px-3 text-[13px] font-semibold transition-colors ${on ? "bg-ink text-surface" : "bg-surface text-ink-muted shadow-chip hover:text-ink"}`;
 
 /** Explore's filters from its address. Missing means not set (the saved spot or the default applies). */
 function readGalleryUrl(): { type?: PlaygroundType | null; sort?: GallerySort; user: string | null; query?: string } {
@@ -231,7 +229,7 @@ export function GalleryApp() {
     // Show it right away, then settle on the server's count.
     patch({ liked, like_count: Math.max(0, b.like_count + (liked ? 1 : -1)) });
     try {
-      patch({ liked, like_count: await setGalleryLike(b.id, liked) });
+      patch({ liked, like_count: await setGalleryLike(b.id, liked, b.slug) });
     } catch {
       patch({ liked: b.liked, like_count: b.like_count });
     }
@@ -325,6 +323,7 @@ export function GalleryApp() {
         {filteredUser && (
           <p className="mt-4 text-sm text-ink-muted">
             Boards by <span className="font-semibold text-ink">{filteredUser}</span>
+            <RoleBadgesSlot username={filteredUser} className="ml-1.5 inline-flex -translate-y-px align-middle" />
             <button
               type="button"
               onClick={() => {
@@ -475,11 +474,7 @@ function BoardCard({
                 {board.username}
               </button>
             )}
-            {teamRole(board.username) && (
-              <span className="relative z-10 -ml-1.5 flex">
-                <RoleBadges username={board.username} />
-              </span>
-            )}
+            <RoleBadgesSlot username={board.username} className="relative z-10 -ml-1.5 flex" />
             {pedals}
         </div>
         {board.description && !compact && <p className="mt-1 line-clamp-2 text-[13px] text-ink-muted">{board.description}</p>}

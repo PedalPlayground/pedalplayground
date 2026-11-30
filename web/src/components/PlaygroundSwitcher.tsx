@@ -13,6 +13,7 @@ import { useCloud } from "../store/cloud";
 import { usePlayground } from "../store/playground";
 import { Meta } from "./Meta";
 import { useUi } from "../store/ui";
+import { SupporterBadge } from "./SupporterBadge";
 
 const item =
   "flex cursor-pointer select-none items-center gap-3 rounded-control px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-surface-hover";
@@ -244,7 +245,7 @@ function CopyButton({ onSignIn }: { onSignIn: () => void }) {
   const user = useAuth((s) => s.user);
   const { billingEnabled, entitlements } = useBilling();
   const copyShared = useCloud((c) => c.copyShared);
-  // Copies are a Pro feature; without billing set up, nothing is gated.
+  // Copies are a Supporter perk; without billing set up, nothing is gated.
   const canCopy = !!user && (!billingEnabled || entitlements?.plan === "pro");
   const createCopy = () => {
     if (!user) onSignIn();
@@ -260,7 +261,7 @@ function CopyButton({ onSignIn }: { onSignIn: () => void }) {
     >
       <Copy size={14} strokeWidth={2.25} />
       <span className="max-sm:hidden">Create a Copy</span>
-      {!canCopy && user && <span className="rounded-full bg-brand/10 px-1.5 text-[11px] font-semibold text-brand">Pro</span>}
+      {!canCopy && user && <SupporterBadge perk />}
     </button>
   );
 }

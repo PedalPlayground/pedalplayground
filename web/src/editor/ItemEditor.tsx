@@ -1,5 +1,6 @@
-import { ArrowLeftRight, Check as CheckIcon, ChevronLeft, ChevronRight, ImageUp, TriangleAlert } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { EnlargeablePhoto } from "../components/PhotoViewer";
+import { ArrowLeftRight, Check as CheckIcon, ChevronLeft, ChevronRight, ImageUp, Search, TriangleAlert } from "lucide-react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { stepNumber } from "../lib/stepNumber";
 import { fieldError, fieldHelp, fieldInput as inputClass, fieldLabel as labelClass, fieldLabelText, fieldUnit, fieldWithUnit, fieldWithUnitInput } from "../components/formText";
 import { ScaleKey } from "../components/ScaleKey";
@@ -39,6 +40,29 @@ export const primaryButton = "btn-primary h-9 whitespace-nowrap px-3 disabled:op
 export const secondaryButton =
   "press h-9 whitespace-nowrap rounded-control bg-surface-hover px-3 text-sm font-medium text-ink outline-none hover:bg-soft-hover focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50";
 
+/** Loads a photo and reads what the photo checks need (its pixel size and whether the background is cut out). */
+export function usePhotoStats(src: string | null): { stats: ImageStats | null; broken: boolean } {
+  const [state, setState] = useState<{ src: string | null; stats: ImageStats | null; broken: boolean }>({ src: null, stats: null, broken: false });
+  useEffect(() => {
+    if (!src) return;
+    let live = true;
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => live && setState({ src, stats: imageStats(img), broken: false });
+    img.onerror = () => live && setState({ src, stats: null, broken: true });
+    img.src = src;
+    return () => {
+      live = false;
+    };
+  }, [src]);
+  // A new photo starts with nothing read yet.
+  return state.src === src && src ? state : { stats: null, broken: false };
+}
+
+/** Google Images for an item's brand and name, PNGs only. */
+export const pngSearchUrl = (brand: string, name: string) =>
+  `https://www.google.com/search?tbm=isch&tbs=ift:png&q=${encodeURIComponent(`${brand.trim()} ${name.trim()}`.trim())}`;
+
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
 const num = (s: string) => {
@@ -58,6 +82,9 @@ export function ItemEditor({
   manifest,
   skipImage,
   lockKind,
+  formEnd,
+  asideEnd,
+  readOnly,
 }: {
   fields: Fields;
   onChange: (f: Fields) => void;
@@ -67,9 +94,14 @@ export function ItemEditor({
   /** The item's own image key, so it isn't flagged as its own duplicate. */
   skipImage?: string;
   lockKind?: boolean;
+  /** Shown under the fields (the Queue's note and decision buttons), so the form column holds everything to act on. */
+  formEnd?: ReactNode;
+  /** Shown under the checks (the Queue's submitter history). */
+  asideEnd?: ReactNode;
+  /** Shows the fields switched off (a finished submission in the Queue). */
+  readOnly?: boolean;
 }) {
-  const [stats, setStats] = useState<ImageStats | null>(null);
-  const [imageError, setImageError] = useState(false);
+  const { stats, broken: imageError } = usePhotoStats(image);
   const fileInput = useRef<HTMLInputElement>(null);
   const set = (patch: Partial<Fields>) => onChange({ ...fields, ...patch });
   /** Bumped when sizes are filled in from elsewhere (a size chip, Copy From, a preview), so the number fields redraw. */
@@ -79,17 +111,6 @@ export function ItemEditor({
     setFilled((n) => n + 1);
   };
   const [copying, setCopying] = useState(false);
-
-  useEffect(() => {
-    setStats(null);
-    setImageError(false);
-    if (!image) return;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => setStats(imageStats(img));
-    img.onerror = () => setImageError(true);
-    img.src = image;
-  }, [image]);
 
   const list = manifest ? (fields.kind === "pedal" ? manifest.pedals : manifest.pedalboards) : [];
   const id = useId();
@@ -114,7 +135,7 @@ export function ItemEditor({
 
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,400px)_minmax(0,1fr)]">
-      <div className="grid content-start gap-3">
+      <fieldset disabled={readOnly} className="m-0 grid min-w-0 content-start gap-3 border-0 p-0">
         <div className="grid grid-cols-2 gap-3">
           <div>
             <label className={labelClass} htmlFor={`${id}-kind`}>Kind</label>
@@ -268,12 +289,27 @@ export function ItemEditor({
                 e.target.value = "";
               }}
             />
-            <button type="button" className={`${secondaryButton} flex items-center gap-1.5`} onClick={() => fileInput.current?.click()}>
-              <ImageUp size={15} /> {image ? "Replace photo" : "Choose photo"}
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button type="button" className={`${secondaryButton} flex items-center gap-1.5`} onClick={() => fileInput.current?.click()}>
+                <ImageUp size={15} /> {image ? "Replace photo" : "Choose photo"}
+              </button>
+              {/* Google Images for the brand and name, PNGs only (most cutouts are), in a new tab. */}
+              {!readOnly && (fields.brand.trim() || fields.name.trim()) ? (
+                <a
+                  href={pngSearchUrl(fields.brand, fields.name)}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className={`${secondaryButton} flex items-center gap-1.5`}
+                  {...tip("Google Images, PNGs only, in a new tab")}
+                >
+                  <Search size={15} /> Find PNGs
+                </a>
+              ) : null}
+            </div>
           </div>
         )}
-      </div>
+        {formEnd}
+      </fieldset>
 
       {/* min-w-0 all the way down: the size strip pages to fit, so this column can shrink instead of spilling over. */}
       <div className="grid min-w-0 content-start gap-4">
@@ -289,7 +325,7 @@ export function ItemEditor({
                   <span aria-hidden className={guide} style={{ bottom: FIGURE_CAPTION_H + FIGURE_GAP }} />
                 </>
               )}
-              <Figure label="This one" src={image} w={fields.width} h={fields.height} broken={imageError} />
+              <Figure label="This one" alt={[fields.brand, fields.name].filter(Boolean).join(" ") || "New photo"} src={image} w={fields.width} h={fields.height} broken={imageError} />
               {sizes.length > 0 && (
                 <SizeStrip
                   kind={fields.kind}
@@ -341,6 +377,7 @@ export function ItemEditor({
           ))}
           {!image && <li className="text-[13px] text-ink-muted">Add a photo to run the photo checks.</li>}
         </ul>
+        {asideEnd}
       </div>
     </div>
   );
@@ -348,12 +385,15 @@ export function ItemEditor({
 
 function Figure({
   label,
+  alt,
   src,
   w,
   h,
   broken,
 }: {
   label: string;
+  /** What the photo shows, for the enlarged view. */
+  alt: string;
   src: string | null;
   w: number;
   h: number;
@@ -367,11 +407,12 @@ function Figure({
     <figure className="flex shrink-0 flex-col items-center" style={{ gap: FIGURE_GAP }}>
       <div className="relative" style={{ width: pw, height: ph }}>
         {src && !broken ? (
-          <>
+          // Click to see the photo large, at its own proportions.
+          <EnlargeablePhoto src={src} alt={alt} className="absolute inset-0 block">
             {/* A dashed line round the photo's edges, so transparent space around the pedal shows at a glance. */}
             <img src={src} alt="" className="absolute inset-0 size-full" style={{ objectFit: "fill" }} />
-            <div aria-hidden className="pointer-events-none absolute -inset-px border border-dashed border-brand/70" />
-          </>
+            <span aria-hidden className="pointer-events-none absolute -inset-px border border-dashed border-brand/70" />
+          </EnlargeablePhoto>
         ) : (
           <div className="absolute inset-0 grid place-items-center overflow-hidden rounded-inner bg-soft px-1 text-center text-[11px] leading-tight text-ink-muted">
             {broken ? "Can't load" : "No photo"}
