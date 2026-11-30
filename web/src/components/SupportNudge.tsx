@@ -1,4 +1,4 @@
-import { AtSign } from "lucide-react";
+import { ArrowRight, AtSign } from "lucide-react";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import { track } from "../lib/analytics";
 import { SOCIAL, supportHref, trackNudgeView } from "../lib/support";
@@ -73,10 +73,15 @@ export function SupportNudge({ className = "" }: { className?: string }) {
     <a
       href={supportHref("canvas")}
       onClick={() => track("support_nudge_click", { from: "canvas" })}
-      className={`group block max-w-[250px] rounded-inner text-[11px] leading-snug text-ink-muted opacity-80 outline-none transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand ${className}`}
+      className={`group block max-w-[260px] rounded-inner text-[11px] leading-snug text-ink-muted opacity-80 outline-none transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand ${className}`}
     >
-      <span className="block text-xs font-semibold text-ink group-hover:text-brand">🚧 Help keep Pedal Playground free</span>
-      <span className="block">Built by one person. Saving and sharing boards runs on paid servers.</span>
+      <span className="block text-xs font-semibold text-ink">🚧 Help me keep Pedal Playground free</span>
+      <span className="mt-0.5 block">This site is built and paid for by one person. Consider supporting the site if you find it helpful.</span>
+      {/* The call to action: the arrow slides on hover to invite the click. */}
+      <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-brand">
+        Become a Supporter
+        <ArrowRight size={13} strokeWidth={2.5} className="transition-transform group-hover:translate-x-0.5" />
+      </span>
     </a>
   );
 }
