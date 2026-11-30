@@ -10,7 +10,7 @@ interface BillingState {
   billingEnabled: boolean;
   refresh: () => Promise<Entitlements | null>;
   /** Polls after returning from checkout, since the webhook lands a moment after the redirect. */
-  waitForPro: () => Promise<boolean>;
+  waitForPro: (lifetime?: boolean) => Promise<boolean>;
   clear: () => void;
 }
 
@@ -35,10 +35,11 @@ export const useBilling = create<BillingState>((set, get) => ({
     }
   },
 
-  waitForPro: async () => {
+  // `lifetime` waits for the Founding Supporter flag, since a monthly or yearly Supporter is already "pro".
+  waitForPro: async (lifetime = false) => {
     for (let attempt = 0; attempt < 10; attempt++) {
       const e = await get().refresh();
-      if (e?.plan === "pro") return true;
+      if (e?.plan === "pro" && (!lifetime || e.lifetime)) return true;
       await new Promise((r) => setTimeout(r, 2000));
     }
     return false;

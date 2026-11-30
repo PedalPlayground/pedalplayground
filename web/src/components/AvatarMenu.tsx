@@ -146,7 +146,7 @@ export function AvatarMenu({
           </Dropdown.Item>
           {billingEnabled && entitlements?.plan === "pro" ? (
             <Dropdown.Item className={menuItem} onSelect={() => void openBillingPortal().catch((e: Error) => window.alert(e.message))}>
-              Manage Subscription
+              {entitlements.lifetime ? "Billing History" : "Manage Subscription"}
             </Dropdown.Item>
           ) : (
             supportItem

@@ -27,6 +27,22 @@ App ◀── my_entitlements() (plan, limit, usage) ─────────
   HTTP 402 (`playground_limit_reached`). The UI only reads `my_entitlements()` to explain it nicely.
 - The webhook is the only writer of `subscriptions`. Clients can read their own row and nothing else.
 
+## Founding Supporters (one-time, for life)
+
+- A one-time price on the Supporter product with lookup key `supporter_lifetime` (fallback secret
+  `STRIPE_PRICE_LIFETIME`). Change the amount the same way as the other prices: a new one-time price with the same
+  lookup key, "Transfer lookup key", archive the old one.
+- `FOUNDING_LIMIT` (edge function secret, default 100) caps how many can be sold. `get-prices` returns the offer with
+  the spots left, and stops returning it when none are left, so the option disappears from the site by itself.
+- Checkout runs in `payment` mode with `metadata.kind = "lifetime"`. On `checkout.session.completed` the webhook sets
+  `subscriptions.lifetime = true`, `status = 'active'`, no period end, and cancels any monthly or yearly subscription
+  the person had. Subscription events never overwrite a lifetime row.
+- Monthly and yearly Supporters can still become Founding Supporters (the dialog then offers only that option).
+- Refunds: refund in Stripe, then run
+  `update public.subscriptions set lifetime = false, status = 'canceled' where user_id = '<user uuid>';`
+- Needs migration `20261130120000_founding_supporters.sql` (adds the `lifetime` column and returns it from
+  `my_entitlements()`). Until it runs, checkout for it fails and the app treats everyone as not a founder.
+
 ## Support page and nudge
 
 `/support/` (`web/src/support/SupportApp.tsx`) explains the running costs in Trav's voice, then offers the Supporter

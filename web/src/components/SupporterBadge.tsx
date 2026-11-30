@@ -1,5 +1,6 @@
 import { Crown } from "lucide-react";
-import { PLAN_NAME } from "../lib/support";
+import { FOUNDING_NAME, PLAN_NAME } from "../lib/support";
+import { useBilling } from "../store/billing";
 import { useIsSupporter } from "./SupportNudge";
 import { tip } from "./Tooltip";
 
@@ -16,7 +17,8 @@ export function SupporterIcon({ size = 12 }: { size?: number }) {
  * that needs the plan (the Create a Copy button); without it, the pill says the signed-in person is a Supporter.
  */
 export function SupporterBadge({ perk = false, className = "" }: { perk?: boolean; className?: string }) {
-  const label = perk ? `${PLAN_NAME} Perk` : `You're a ${PLAN_NAME}`;
+  const founder = useBilling((b) => !!b.entitlements?.lifetime);
+  const label = perk ? `${PLAN_NAME} Perk` : `You're a ${founder ? FOUNDING_NAME : PLAN_NAME}`;
   return (
     <span role="img" aria-label={label} {...tip(label, { side: "bottom" })} className={`grid h-[18px] shrink-0 place-items-center rounded-full bg-brand/10 px-1.5 text-brand ${className}`}>
       <SupporterIcon />

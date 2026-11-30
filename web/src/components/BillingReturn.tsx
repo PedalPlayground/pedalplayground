@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../store/auth";
 import { useBilling } from "../store/billing";
-import { trackCheckoutResult } from "../lib/support";
+import { FOUNDING_NAME, PLAN_NAME, pendingLifetime, trackCheckoutResult } from "../lib/support";
 import { Modal } from "./Modal";
 
 /** Shown after Stripe sends the user back (`?billing=success`). Waits for the webhook to confirm the Supporter plan. */
@@ -10,12 +10,13 @@ export function BillingReturn({ onDone }: { onDone: () => void }) {
   const user = useAuth((s) => s.user);
   const waitForPro = useBilling((s) => s.waitForPro);
   const [state, setState] = useState<"waiting" | "pro" | "slow">("waiting");
+  const [lifetime] = useState(pendingLifetime);
 
   useEffect(() => {
     if (!ready) return;
     if (!user) return setState("slow");
     let cancelled = false;
-    void waitForPro().then((isPro) => {
+    void waitForPro(lifetime).then((isPro) => {
       if (cancelled) return;
       // Counted only once the plan is confirmed, so a failed payment never shows up as a conversion.
       if (isPro) trackCheckoutResult("purchase");
@@ -24,10 +25,10 @@ export function BillingReturn({ onDone }: { onDone: () => void }) {
     return () => {
       cancelled = true;
     };
-  }, [ready, user, waitForPro]);
+  }, [ready, user, waitForPro, lifetime]);
 
   return (
-    <Modal title={state === "pro" ? "You're a Supporter" : "Finishing Your Upgrade"} onClose={onDone}>
+    <Modal title={state === "pro" ? `You're a ${lifetime ? FOUNDING_NAME : PLAN_NAME}` : "Finishing Your Upgrade"} onClose={onDone}>
       {state === "waiting" && <p className="text-sm text-ink-muted">Confirming your payment…</p>}
       {state === "pro" && <p className="text-sm text-ink-muted">Thank you for supporting Pedal Playground. You're helping keep it running for everyone, and you can now save as many boards as you like.</p>}
       {state === "slow" && (

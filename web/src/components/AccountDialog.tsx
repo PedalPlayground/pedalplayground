@@ -1,4 +1,4 @@
-import { PLAN_NAME } from "../lib/support";
+import { FOUNDING_NAME, PLAN_NAME } from "../lib/support";
 import { useEffect, useState } from "react";
 import { openBillingPortal } from "../lib/billing";
 import { usernameAvailable, usernameFromEmail, usernameProblem } from "../lib/profiles";
@@ -192,10 +192,12 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
           {message && <p className="mt-2 text-sm text-ink-muted">{message}</p>}
           {billingEnabled && entitlements && (
             <div className="mt-4 rounded-control bg-surface-hover p-3">
-              <div className="text-sm font-medium">{entitlements.plan === "pro" ? PLAN_NAME : "Free Plan"}</div>
+              <div className="text-sm font-medium">{entitlements.plan === "pro" ? (entitlements.lifetime ? FOUNDING_NAME : PLAN_NAME) : "Free Plan"}</div>
               <div className="mt-0.5 text-xs text-ink-muted">
                 {entitlements.plan === "pro"
-                  ? entitlements.currentPeriodEnd
+                  ? entitlements.lifetime
+                    ? `${PLAN_NAME} for life. Thank you!`
+                    : entitlements.currentPeriodEnd
                     ? `${entitlements.cancelAtPeriodEnd ? "Ends" : "Renews"} ${new Date(entitlements.currentPeriodEnd).toLocaleDateString()}`
                     : "Unlimited boards"
                   : `${entitlements.playgroundCount} of ${entitlements.maxPlaygrounds ?? "unlimited"} board${entitlements.maxPlaygrounds === 1 ? "" : "s"} used`}
@@ -203,7 +205,7 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
               {entitlements.plan === "pro" ? (
                 entitlements.status && (
                   <button onClick={() => void openBillingPortal().catch((e: Error) => setError(e.message))} className={`mt-2 ${linkButton}`}>
-                    Manage Subscription
+                    {entitlements.lifetime ? "Billing History" : "Manage Subscription"}
                   </button>
                 )
               ) : (
