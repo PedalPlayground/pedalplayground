@@ -121,7 +121,7 @@ function FoundingCard() {
 
   return (
     <section className={`${card} animate-fade mt-4 flex flex-col gap-4 sm:flex-row sm:items-center`} aria-labelledby="founding-title">
-      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-gold/15 text-gold">
         <SupporterIcon size={20} />
       </span>
       <div className="min-w-0 flex-1">
