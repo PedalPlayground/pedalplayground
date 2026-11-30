@@ -3,9 +3,10 @@ import { useEffect, useState, type ReactNode } from "react";
 import { PageHeader, type PageDialog } from "../components/PageHeader";
 import { XLogo } from "../components/SupportNudge";
 import { Feature, FREE_BOARDS, priceLabels, SUPPORTER_PERKS } from "../components/UpgradeDialog";
+import { SupporterIcon } from "../components/SupporterBadge";
 import { track, trackPage } from "../lib/analytics";
 import { fetchPrices, openBillingPortal, type Prices } from "../lib/billing";
-import { GIFT_AMOUNTS, giftUrl, PAYPAL_URL, PLAN_NAME, readSupportFrom, SOCIAL } from "../lib/support";
+import { FOUNDING_NAME, GIFT_AMOUNTS, giftUrl, PAYPAL_URL, PLAN_NAME, readSupportFrom, SOCIAL } from "../lib/support";
 import { useAuth } from "../store/auth";
 import { useBilling } from "../store/billing";
 import { useUi } from "../store/ui";
@@ -30,6 +31,7 @@ function SupporterCard() {
   const init = useAuth((s) => s.init);
   useEffect(init, [init]);
   const plan = useBilling((b) => b.entitlements?.plan);
+  const founder = useBilling((b) => !!b.entitlements?.lifetime);
   const free = useBilling((b) => b.entitlements?.maxPlaygrounds) ?? FREE_BOARDS;
   const [prices, setPrices] = useState<Prices | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +54,7 @@ function SupporterCard() {
     <section className={`${card} flex flex-col`} aria-labelledby="supporter-title">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <h2 id="supporter-title" className={cardTitle}>
-          {supporter ? `You're a ${PLAN_NAME}` : `Become a ${PLAN_NAME}`}
+          {supporter ? `You're a ${founder ? FOUNDING_NAME : PLAN_NAME}` : `Become a ${PLAN_NAME}`}
         </h2>
         {!supporter && billingEnabled && summary && <span className="animate-fade text-sm text-ink-muted">{summary}</span>}
       </div>
@@ -70,7 +72,7 @@ function SupporterCard() {
       <div className="mt-auto pt-5">
         {supporter ? (
           <button onClick={() => void openBillingPortal().catch((e: Error) => setError(e.message))} className="press h-9 w-full rounded-control bg-soft text-sm font-semibold hover:bg-soft-hover active:bg-soft-active">
-            Manage Subscription
+            {founder ? "Billing History" : "Manage Subscription"}
           </button>
         ) : billingEnabled ? (
           // The upgrade dialog picks monthly or yearly, and asks signed-out visitors to sign in first.
@@ -90,6 +92,59 @@ function SupporterCard() {
         )}
         {error && <p className="mt-2 text-sm text-danger">{error}</p>}
       </div>
+    </section>
+  );
+}
+
+/**
+ * The one-time Founding Supporter offer: a Supporter for life, for a limited number of people. Shown only while spots
+ * are left, and not to people who already have it. Monthly and yearly Supporters can still take it.
+ */
+function FoundingCard() {
+  const billingEnabled = useBilling((b) => b.billingEnabled);
+  const founder = useBilling((b) => !!b.entitlements?.lifetime);
+  const [prices, setPrices] = useState<Prices | null>(null);
+
+  useEffect(() => {
+    if (!billingEnabled) return;
+    let live = true;
+    fetchPrices()
+      .then((p) => live && setPrices(p))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [billingEnabled]);
+
+  const { lifetime, spotsLeft } = priceLabels(prices);
+  if (!billingEnabled || founder || !lifetime) return null;
+
+  return (
+    <section className={`${card} animate-fade mt-4 flex flex-col gap-4 sm:flex-row sm:items-center`} aria-labelledby="founding-title">
+      <span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+        <SupporterIcon size={20} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <h2 id="founding-title" className={cardTitle}>
+            Become a {FOUNDING_NAME}
+          </h2>
+          <span className="text-sm text-ink-muted">
+            {lifetime}
+            {spotsLeft ? `, ${spotsLeft}` : ""}
+          </span>
+        </div>
+        <p className="mt-1 text-sm text-ink-muted">One payment makes you a {PLAN_NAME} for life, with every perk and nothing to renew. Only open to the first founders.</p>
+      </div>
+      <button
+        onClick={() => {
+          track("support_subscribe_click", { interval: "lifetime" });
+          useUi.getState().openUpgrade("founding");
+        }}
+        className="h-9 shrink-0 px-4 btn-primary"
+      >
+        Become a Founder
+      </button>
     </section>
   );
 }
@@ -176,6 +231,7 @@ export function SupportApp() {
               </>
             )}
           </div>
+          <FoundingCard />
 
           <section className="mt-10" aria-labelledby="costs-title">
             <h2 id="costs-title" className="text-lg font-bold tracking-[-0.01em]">

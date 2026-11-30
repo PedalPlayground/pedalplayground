@@ -5,12 +5,13 @@ import { useAuth } from "../store/auth";
 import { useCloud } from "../store/cloud";
 import { useBilling } from "../store/billing";
 import { useUi, type UpgradeReason } from "../store/ui";
-import { PLAN_NAME, supportHref, trackBeginCheckout } from "../lib/support";
+import { FOUNDING_NAME, PLAN_NAME, supportHref, trackBeginCheckout } from "../lib/support";
+import { SupporterIcon } from "./SupporterBadge";
 import { track } from "../lib/analytics";
 import { Modal } from "./Modal";
 
 // Fallback labels, for example "$5 / month", used only if prices can't be loaded from Stripe.
-const FALLBACK: Record<Interval, string | undefined> = {
+const FALLBACK: Record<"month" | "year", string | undefined> = {
   month: import.meta.env.VITE_PRO_PRICE_MONTHLY as string | undefined,
   year: import.meta.env.VITE_PRO_PRICE_YEARLY as string | undefined,
 };
@@ -21,6 +22,7 @@ const HEADLINE: Record<UpgradeReason, string> = {
   save: "This Board Isn't Saved to Your Account",
   avatar: "Use Any Pedal as Your Avatar",
   copy: "Make Your Own Copy",
+  founding: `Become a ${FOUNDING_NAME}`,
 };
 
 /** Why it costs money, in Trav's voice: the cost comes first, the perks are the thank-you. */
@@ -40,6 +42,8 @@ function blurb(reason: UpgradeReason, free: number) {
       return `Free accounts pick an avatar from our featured pedals. ${PLAN_NAME}s can search the whole catalog for theirs.`;
     case "copy":
       return `${PLAN_NAME}s can copy any shared board into their account and make it their own.`;
+    case "founding":
+      return `One payment makes you a ${PLAN_NAME} for life, with every perk and no renewals. It's only open to the first founders, and it helps cover the costs of saving and sharing boards for everyone.`;
   }
 }
 
@@ -51,11 +55,15 @@ export const SUPPORTER_PERKS = ["Unlimited saved boards", "Copy anyone's shared 
 
 interface PriceLabels {
   /** The price for each billing period, e.g. "$4 / month". */
-  period: Record<Interval, string | undefined>;
+  period: Record<"month" | "year", string | undefined>;
   /** The annual plan's monthly equivalent and saving, e.g. "$3.33 / month, save 17%". */
   yearNote?: string;
   /** One line for the Supporter card, e.g. "$4 / month or $40 / year". */
   summary?: string;
+  /** The Founding Supporter price, e.g. "$99 once", while spots are left. */
+  lifetime?: string;
+  /** e.g. "63 of 100 spots left". */
+  spotsLeft?: string;
 }
 
 export function priceLabels(prices: Prices | null): PriceLabels {
@@ -72,7 +80,13 @@ export function priceLabels(prices: Prices | null): PriceLabels {
     if (saving > 0) yearNote += `, save ${saving}%`;
   }
   const summary = period.month && period.year ? `${period.month} or ${period.year}` : (period.month ?? period.year);
-  return { period, yearNote, summary };
+  const l = prices?.lifetime;
+  return {
+    period,
+    yearNote,
+    summary,
+    ...(l ? { lifetime: `${formatPrice(l.amount, l.currency)} once`, spotsLeft: `${l.left} of ${l.limit} spots left` } : {}),
+  };
 }
 
 export function Feature({ children }: { children: string }) {
@@ -89,10 +103,16 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
   const closeUpgrade = useUi((u) => u.closeUpgrade);
   const user = useAuth((s) => s.user);
   const [interval, setInterval] = useState<Interval>("year");
+  // A monthly or yearly Supporter can still become a Founding Supporter, so they only see that option.
+  const supporter = useBilling((b) => b.entitlements?.plan === "pro");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [prices, setPrices] = useState<Prices | null>(null);
   const free = useBilling((b) => b.entitlements?.maxPlaygrounds) ?? FREE_BOARDS;
+
+  useEffect(() => {
+    if (reason) setInterval(reason === "founding" || supporter ? "lifetime" : "year");
+  }, [reason, supporter]);
 
   useEffect(() => {
     if (!reason) return;
@@ -107,6 +127,10 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
 
   if (!reason) return null;
   const labels = priceLabels(prices);
+  const choices: Interval[] = reason === "founding" || supporter ? ["lifetime"] : labels.lifetime ? ["year", "month", "lifetime"] : ["year", "month"];
+  const onlyLifetime = reason === "founding" || supporter;
+  // The founding spots ran out (or the price isn't in Stripe yet) while the dialog was opened for it.
+  const soldOut = interval === "lifetime" && prices !== null && !labels.lifetime;
 
   const checkout = async () => {
     setBusy(true);
@@ -136,8 +160,11 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
         </div>
         <div className="rounded-control border-2 border-brand p-3">
           <div className="mb-2 flex items-baseline justify-between gap-2">
-            <span className="text-sm font-semibold">{PLAN_NAME}</span>
-            {labels.summary && <span className="animate-fade text-xs text-ink-muted">{labels.summary}</span>}
+            {/* Opened for the Founding Supporter offer, the plan card names it and its one price. */}
+            <span className="text-sm font-semibold">{onlyLifetime ? FOUNDING_NAME : PLAN_NAME}</span>
+            {(onlyLifetime ? labels.lifetime : labels.summary) && (
+              <span className="animate-fade text-xs text-ink-muted">{onlyLifetime ? labels.lifetime : labels.summary}</span>
+            )}
           </div>
           <ul className="space-y-1.5">{SUPPORTER_PERKS.map((f) => <Feature key={f}>{f}</Feature>)}</ul>
         </div>
@@ -152,33 +179,45 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
         </>
       ) : (
         <>
-          <div className="mb-3 flex gap-2" role="radiogroup" aria-label="Billing period">
-            {(["year", "month"] as const).map((i) => (
+          {/* Annual and Monthly side by side; the Founding Supporter option, when open, spans the row below. */}
+          <div className="mb-3 grid grid-cols-2 gap-2" role="radiogroup" aria-label="Billing period">
+            {choices.map((i) => (
               <button
                 key={i}
                 role="radio"
                 aria-checked={interval === i}
                 onClick={() => setInterval(i)}
-                className={`flex-1 rounded-control border px-3 py-2 text-left text-sm ${interval === i ? "border-brand bg-brand/10" : "border-line hover:bg-surface-hover"}`}
+                className={`rounded-control border px-3 py-2 text-left text-sm ${i === "lifetime" ? "col-span-2" : ""} ${interval === i ? "border-brand bg-brand/10" : "border-line hover:bg-surface-hover"}`}
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="font-medium">{i === "year" ? "Annual" : "Monthly"}</span>
-                  {labels.period[i] && <span className="animate-fade font-medium">{labels.period[i]}</span>}
+                  <span className="flex items-center gap-1.5 font-medium">
+                    {i === "lifetime" && (
+                      <span className="text-brand">
+                        <SupporterIcon size={13} />
+                      </span>
+                    )}
+                    {i === "year" ? "Annual" : i === "month" ? "Monthly" : FOUNDING_NAME}
+                  </span>
+                  {i === "lifetime" ? labels.lifetime && <span className="animate-fade font-medium">{labels.lifetime}</span> : labels.period[i] && <span className="animate-fade font-medium">{labels.period[i]}</span>}
                 </div>
                 {i === "year" && labels.yearNote && <div className="animate-fade text-xs text-ink-muted">{labels.yearNote}</div>}
                 {i === "month" && labels.period.month && <div className="animate-fade text-xs text-ink-muted">Billed monthly</div>}
+                {i === "lifetime" && <div className="animate-fade text-xs text-ink-muted">{PLAN_NAME} for life, no renewals{labels.spotsLeft ? `. ${labels.spotsLeft}` : ""}</div>}
               </button>
             ))}
           </div>
+          {soldOut && <p className="mb-2 text-sm text-ink-muted">All the {FOUNDING_NAME} spots are taken. Thank you to everyone who claimed one.</p>}
           {error && <p className="mb-2 text-sm text-danger">{error}</p>}
           <button
             onClick={() => void checkout()}
-            disabled={busy}
+            disabled={busy || soldOut}
             className="h-9 w-full disabled:opacity-50 btn-primary"
           >
             {busy ? "Opening checkout…" : "Continue to Checkout"}
           </button>
-          <p className="mt-2 text-center text-xs text-ink-muted">Payment is handled securely by Stripe. Cancel anytime from your account.</p>
+          <p className="mt-2 text-center text-xs text-ink-muted">
+            {interval === "lifetime" ? "Payment is handled securely by Stripe. One payment, nothing to cancel." : "Payment is handled securely by Stripe. Cancel anytime from your account."}
+          </p>
         </>
       )}
 

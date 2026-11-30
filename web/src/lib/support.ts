@@ -16,6 +16,8 @@ export const SOCIAL = {
 
 /** The paid plan's name, everywhere it's shown. The code and database still call it "pro". */
 export const PLAN_NAME = "Supporter";
+/** The one-time, for-life version of the plan (a limited number of spots). */
+export const FOUNDING_NAME = "Founding Supporter";
 
 /*
  * The supporter funnel in Google Analytics (see docs/deploy-beta.md → Analytics):
@@ -67,6 +69,15 @@ export function trackBeginCheckout(interval: Interval, reason: string, price: Pr
   track("begin_checkout", { interval, reason, ...(pending.value !== undefined ? { value: pending.value, currency: pending.currency! } : {}) });
 }
 
+/** True when the checkout just finished was the one-time Founding Supporter payment (read without clearing it). */
+export function pendingLifetime(): boolean {
+  try {
+    return (JSON.parse(localStorage.getItem(CHECKOUT_KEY) ?? "null") as PendingCheckout | null)?.interval === "lifetime";
+  } catch {
+    return false;
+  }
+}
+
 function takePending(): PendingCheckout | null {
   try {
     const raw = localStorage.getItem(CHECKOUT_KEY);
@@ -83,7 +94,7 @@ export function trackCheckoutResult(result: "purchase" | "canceled") {
   if (result === "canceled") return track("checkout_canceled", p ? { interval: p.interval } : undefined);
   track("purchase", {
     transaction_id: p?.id ?? `sub-${Date.now()}`,
-    item_name: "Supporter",
+    item_name: p?.interval === "lifetime" ? FOUNDING_NAME : PLAN_NAME,
     ...(p ? { interval: p.interval } : {}),
     ...(p?.value !== undefined ? { value: p.value, currency: p.currency! } : {}),
   });

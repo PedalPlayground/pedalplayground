@@ -4,11 +4,15 @@
 // (Advanced options → Lookup key), ticking "Transfer lookup key" so the old price lets go of it. Then archive the old
 // price. Existing subscribers stay on their old price until you move them.
 //
-// STRIPE_PRICE_MONTHLY / STRIPE_PRICE_YEARLY still work as a fallback when no price has the lookup key.
-import { stripe } from "./clients.ts";
+// The Founding Supporter price is a one-time price (not recurring) on the same product, with lookup key
+// supporter_lifetime. FOUNDING_LIMIT (default 100) caps how many can be sold.
+//
+// STRIPE_PRICE_MONTHLY / STRIPE_PRICE_YEARLY / STRIPE_PRICE_LIFETIME still work as a fallback when no price has the
+// lookup key.
+import { admin, stripe } from "./clients.ts";
 
-export type Interval = "month" | "year";
-export const LOOKUP_KEYS: Record<Interval, string> = { month: "supporter_monthly", year: "supporter_yearly" };
+export type Interval = "month" | "year" | "lifetime";
+export const LOOKUP_KEYS: Record<Interval, string> = { month: "supporter_monthly", year: "supporter_yearly", lifetime: "supporter_lifetime" };
 
 export interface PriceInfo {
   id: string;
@@ -40,7 +44,18 @@ export async function supporterPrices(): Promise<Record<Interval, PriceInfo | nu
   const prices = {
     month: byKey(LOOKUP_KEYS.month) ?? (await fromEnv("STRIPE_PRICE_MONTHLY")),
     year: byKey(LOOKUP_KEYS.year) ?? (await fromEnv("STRIPE_PRICE_YEARLY")),
+    lifetime: byKey(LOOKUP_KEYS.lifetime) ?? (await fromEnv("STRIPE_PRICE_LIFETIME")),
   };
   cached = { at: Date.now(), prices };
   return prices;
+}
+
+/** How many Founding Supporter spots there are in all. */
+export const foundingLimit = () => Number(Deno.env.get("FOUNDING_LIMIT") ?? 100);
+
+/** How many Founding Supporter spots are left. Not cached, so the count is always current. */
+export async function foundingSpotsLeft(): Promise<number> {
+  const { count, error } = await admin.from("subscriptions").select("user_id", { count: "exact", head: true }).eq("lifetime", true);
+  if (error) throw error;
+  return Math.max(0, foundingLimit() - (count ?? 0));
 }

@@ -22,7 +22,8 @@ export type Theme = "system" | "light" | "dark";
 /** Which dark look to use when dark mode is on: the regular dark grays, or true black for OLED screens. */
 export type DarkStyle = "dark" | "oled";
 /** Why the upgrade dialog opened; changes its headline. */
-export type UpgradeReason = "menu" | "limit" | "save" | "avatar" | "copy";
+/** Why the upgrade dialog opened. "founding" opens it on the one-time Founding Supporter option. */
+export type UpgradeReason = "menu" | "limit" | "save" | "avatar" | "copy" | "founding";
 
 /** A shared playground open from a link: shown view-only until the viewer makes a copy. */
 export interface SharedView {
