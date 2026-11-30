@@ -26,6 +26,9 @@ const giftButton =
 function SupporterCard() {
   const user = useAuth((s) => s.user);
   const billingEnabled = useBilling((b) => b.billingEnabled);
+  // Restores the sign-in session (and follows sign-ins and sign-outs), like the Gallery and Gear pages.
+  const init = useAuth((s) => s.init);
+  useEffect(init, [init]);
   const plan = useBilling((b) => b.entitlements?.plan);
   const free = useBilling((b) => b.entitlements?.maxPlaygrounds) ?? FREE_BOARDS;
   const [prices, setPrices] = useState<Prices | null>(null);
