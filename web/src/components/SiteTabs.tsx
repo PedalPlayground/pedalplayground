@@ -3,6 +3,7 @@ import { useHasBoards } from "../lib/useHasBoards";
 import { useIsEditor } from "../lib/useIsEditor";
 import { useId, type ReactNode } from "react";
 import { Brand } from "./Logo";
+import { SupporterMark } from "./SupporterBadge";
 
 /**
  * My Playgrounds: a solid rounded board with two rails cut out (a mask, so the header shows through), drawn on Lucide's
@@ -102,7 +103,6 @@ export function SiteHeader({
   current,
   builds,
   updates,
-  brandExtra,
   nav,
   navEnd,
   account,
@@ -111,7 +111,6 @@ export function SiteHeader({
   current: SitePage;
   builds?: ReactNode;
   updates?: ReactNode;
-  brandExtra?: ReactNode;
   nav?: ReactNode;
   navEnd?: ReactNode;
   account?: ReactNode;
@@ -127,7 +126,7 @@ export function SiteHeader({
             <Brand />
           </a>
         </h1>
-        {brandExtra}
+        <SupporterMark />
         {nav}
         <div className="ml-auto flex shrink-0 items-center gap-3">
           {navEnd}

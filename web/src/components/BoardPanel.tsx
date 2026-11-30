@@ -383,7 +383,7 @@ function Engagement({
         </button>
       )}
       {!own && (
-        <button type="button" onClick={copy} aria-label="Create a Copy" {...tip(canCopy || !user ? "Create a Copy" : "Create a Copy (Pro)", { side: "bottom" })} className={`${btn} ml-auto`}>
+        <button type="button" onClick={copy} aria-label="Create a Copy" {...tip(canCopy || !user ? "Create a Copy" : "Create a Copy (Supporter Perk)", { side: "bottom" })} className={`${btn} ml-auto`}>
           <Copy size={20} strokeWidth={1.75} />
         </button>
       )}
