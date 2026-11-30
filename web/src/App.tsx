@@ -111,8 +111,7 @@ export function App() {
   const user = useAuth((s) => s.user);
   const cloudEnabled = useAuth((s) => s.cloudEnabled);
   const plan = useBilling((b) => (b.billingEnabled ? b.entitlements?.plan : undefined));
-  const pro = !!user && plan === "pro";
-  /** Only once the plan is known to be free, so Pro members never see it flash in. */
+  /** Only once the plan is known to be free, so Supporters never see it flash in. */
   const canUpgrade = plan === "free";
   const openUpgrade = useUi((u) => u.openUpgrade);
   const searchOpen = useUi((u) => u.searchOpen);
@@ -229,7 +228,6 @@ export function App() {
         current={viewing ? null : "build"}
         builds={<BuildsMenu onEdit={editPlayground} onSignIn={() => setDialog("account")} onPlaygrounds={() => setDialog("playgrounds")} />}
         updates={<WhatsNew onNewGear={showNewGear} />}
-        brandExtra={pro && <span className="text-sm/4 font-semibold text-brand max-sm:hidden">Pro</span>}
         nav={
           <>
             {BETA && (
