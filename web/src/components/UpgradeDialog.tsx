@@ -192,7 +192,7 @@ export function UpgradeDialog({ onSignIn }: { onSignIn: () => void }) {
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="flex items-center gap-1.5 font-medium">
                     {i === "lifetime" && (
-                      <span className="text-brand">
+                      <span className="text-gold">
                         <SupporterIcon size={13} />
                       </span>
                     )}

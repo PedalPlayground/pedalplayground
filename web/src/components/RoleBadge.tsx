@@ -1,6 +1,6 @@
 import { FOUNDING_NAME, PLAN_NAME } from "../lib/support";
 import { useSupporterKind } from "../lib/supporters";
-import { SupporterIcon } from "./SupporterBadge";
+import { crownColor, SupporterIcon } from "./SupporterBadge";
 import { tip } from "./Tooltip";
 
 /** A name that links somewhere: a username (their boards in Explore) or a brand (its Gear page). Usernames show without an @. */
@@ -63,9 +63,9 @@ export function RoleBadges({ username, builder }: { username: string | null | un
           </svg>
         </span>
       )}
-      {/* The Supporter crown: the same icon as the header mark, bare like the team check. */}
+      {/* The Supporter crown: the same icon as the header mark, bare like the team check; gold for Founding Supporters. */}
       {supporter && (
-        <span role="img" aria-label={supporterLabel} className="inline-flex shrink-0 text-brand" {...tip(supporterLabel)}>
+        <span role="img" aria-label={supporterLabel} className={`inline-flex shrink-0 ${crownColor(supporter === "founder")}`} {...tip(supporterLabel)}>
           <SupporterIcon size={12} />
         </span>
       )}
