@@ -1,14 +1,14 @@
-import { HandHeart } from "lucide-react";
+import { Crown } from "lucide-react";
 import { PLAN_NAME } from "../lib/support";
 import { useIsSupporter } from "./SupportNudge";
 import { tip } from "./Tooltip";
 
 /**
- * The Supporter icon: a hand holding a heart. A plain heart already means "Like" on boards, so this one is distinct.
- * Use it wherever the word "Supporter" would be a squeeze.
+ * The Supporter icon: a filled crown (Trav picked it over a trophy, which reads as a cup at this size). Use it wherever
+ * the word "Supporter" would be a squeeze.
  */
 export function SupporterIcon({ size = 12 }: { size?: number }) {
-  return <HandHeart size={size} strokeWidth={2.25} aria-hidden />;
+  return <Crown size={size} strokeWidth={2.25} fill="currentColor" aria-hidden />;
 }
 
 /**
