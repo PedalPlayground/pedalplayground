@@ -105,7 +105,7 @@ export function SupportNudge({ from, className = "" }: { from: "canvas" | "galle
         className="group block rounded-panel p-3 pr-9 text-xs leading-snug text-ink-muted outline-none focus-visible:ring-2 focus-visible:ring-brand"
       >
         <span className="block font-semibold text-ink">🚧 Help me keep Pedal Playground free</span>
-        <span className="mt-1 block">This site is built and paid for by one person. Consider supporting the site if you find it helpful.</span>
+        <span className="mt-1 block">Built and paid for by one person. If you find it helpful, please consider supporting it.</span>
         {/* The call to action: the arrow slides on hover to invite the click. */}
         <span className="mt-2 inline-flex items-center gap-1 font-semibold text-brand">
           Become a Supporter
