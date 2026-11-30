@@ -1,0 +1,82 @@
+import { AtSign } from "lucide-react";
+import * as Dropdown from "@radix-ui/react-dropdown-menu";
+import { track } from "../lib/analytics";
+import { SOCIAL, supportHref, trackNudgeView } from "../lib/support";
+import { useEffect } from "react";
+import { useAuth } from "../store/auth";
+import { useBilling } from "../store/billing";
+import { menuItem } from "./SettingsMenu";
+import { tip } from "./Tooltip";
+
+const socialIcon =
+  "grid size-7 cursor-pointer place-items-center rounded-control text-ink-muted outline-none hover:text-ink data-[highlighted]:bg-surface-hover data-[highlighted]:text-ink";
+
+/** The X logo. */
+export function XLogo({ size = 14 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden>
+      <path d="M18.24 2.25h3.31l-7.23 8.26 8.5 11.24h-6.66l-5.21-6.82-5.97 6.82H1.67l7.73-8.84L1.25 2.25h6.83l4.71 6.23 5.45-6.23Zm-1.16 17.52h1.83L7.08 4.13H5.12l11.96 15.64Z" />
+    </svg>
+  );
+}
+
+/** True for paying supporters, who never see the nudge. */
+export function useIsSupporter() {
+  const user = useAuth((s) => s.user);
+  const plan = useBilling((b) => (b.billingEnabled ? b.entitlements?.plan : undefined));
+  return !!user && plan === "pro";
+}
+
+/** "Say hi" (X and Threads) and "Support Pedal Playground", as items for a Radix dropdown: Settings on phones. */
+export function CreditMenuItems() {
+  const supporter = useIsSupporter();
+  return (
+    <>
+      {/* "Say hi" with the two social links as icons, then the Support page. */}
+      <div className="flex items-center justify-between gap-6 px-3 py-1.5 text-sm">
+        Say hi
+        <span className="flex items-center gap-0.5">
+          <Dropdown.Item asChild className={socialIcon}>
+            <a href={SOCIAL.x} target="_blank" rel="noreferrer" aria-label="X" {...tip("X")}>
+              <XLogo />
+            </a>
+          </Dropdown.Item>
+          <Dropdown.Item asChild className={socialIcon}>
+            <a href={SOCIAL.threads} target="_blank" rel="noreferrer" aria-label="Threads" {...tip("Threads")}>
+              <AtSign size={15} strokeWidth={2.25} />
+            </a>
+          </Dropdown.Item>
+        </span>
+      </div>
+      {!supporter && (
+        <Dropdown.Item asChild className={menuItem}>
+          <a href={supportHref("settings")} onClick={() => track("support_nudge_click", { from: "settings" })}>
+            🚧 Help Keep It Free
+          </a>
+        </Dropdown.Item>
+      )}
+    </>
+  );
+}
+
+/**
+ * The lower-left corner of the canvas (tablets and up): a quiet ask to help cover server costs, linking to the Support
+ * page. It took the place of the "Made with love by @tehtrav" credit. Supporters don't see it.
+ */
+export function SupportNudge({ className = "" }: { className?: string }) {
+  const supporter = useIsSupporter();
+  useEffect(() => {
+    if (!supporter) trackNudgeView();
+  }, [supporter]);
+  if (supporter) return null;
+  return (
+    <a
+      href={supportHref("canvas")}
+      onClick={() => track("support_nudge_click", { from: "canvas" })}
+      className={`group block max-w-[250px] rounded-inner text-[11px] leading-snug text-ink-muted opacity-80 outline-none transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-brand ${className}`}
+    >
+      <span className="block text-xs font-semibold text-ink group-hover:text-brand">🚧 Help keep Pedal Playground free</span>
+      <span className="block">Built by one person. Saving and sharing boards runs on paid servers.</span>
+    </a>
+  );
+}

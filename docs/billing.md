@@ -1,6 +1,7 @@
 # Billing and plans
 
-Free accounts keep **3 saved playgrounds**; Pro accounts keep **unlimited**. Payments run through
+Free accounts keep **4 saved boards**; Supporters keep **unlimited**. The paid plan is shown as **Supporter** everywhere
+(`PLAN_NAME` in `web/src/lib/support.ts`); the code and database still call it `pro`. Payments run through
 Stripe Checkout (hosted by Stripe, so card details never touch our code) and the Stripe customer portal
 (update card, switch plan, cancel, invoices).
 
@@ -23,11 +24,20 @@ App ◀── my_entitlements() (plan, limit, usage) ─────────
   HTTP 402 (`playground_limit_reached`). The UI only reads `my_entitlements()` to explain it nicely.
 - The webhook is the only writer of `subscriptions`. Clients can read their own row and nothing else.
 
+## Support page and nudge
+
+`/support/` (`web/src/support/SupportApp.tsx`) explains the running costs in Trav's voice, then offers the Supporter
+plan (opens the upgrade dialog) and a one-time PayPal gift ($5, $10, $25 or any amount; `lib/support.ts`). While
+`SHOW_PRO` is off it leads with the gift and says plans are coming soon. Links to it: the canvas nudge in the lower-left
+corner (`SupportNudge`, tablets and up, where the "Made with love" credit was), "Help Keep It Free" in Settings on
+phones, "Support Pedal Playground" in the account and guest menus, and "Give a One-Time Gift Instead" in the upgrade
+dialog. Supporters see none of them. Each link adds `?from=` so analytics can tell them apart.
+
 ## Rules built in (change them in one place each)
 
 | Rule | Where |
 | --- | --- |
-| Free = 3 playgrounds, Pro = unlimited | `plan_limits` table (edit the numbers, no deploy) |
+| Free = 4 boards, Supporter = unlimited | `plan_limits` table (edit the numbers, no deploy) |
 | Sharing and forking are free | nothing gates them; forks count toward the limit like any playground |
 | Downgrade or lapse | Existing playgrounds are never removed or locked; only *creating new* ones is blocked |
 | `past_due` keeps Pro while Stripe retries payment | `user_plan()` and `ACTIVE_STATUSES` in `_shared/clients.ts` (keep the two in sync) |
@@ -38,7 +48,7 @@ App ◀── my_entitlements() (plan, limit, usage) ─────────
 
 ### 1. Stripe dashboard (use **test mode** first)
 
-1. **Product:** create "Pedal Playground Pro" with two recurring prices (monthly and annual). Copy both price IDs.
+1. **Product:** create "Pedal Playground Supporter" with two recurring prices (monthly and annual). Copy both price IDs.
 2. **Customer portal** (Settings → Billing → Customer portal): enable cancel, update payment method, invoice history
    and plan switching between the two prices.
 3. **Tax:** decide whether to use Stripe Tax. If yes, set it up and then set `STRIPE_AUTOMATIC_TAX=true` below.
