@@ -99,6 +99,13 @@ const section = "flex shrink-0 items-center";
  * The header on every page: the brand and `nav` (beta links) at the left; `navEnd` (save status) and the Gallery, Gear, My Boards
  * What's New at the right; then Admin (catalog editors) and the account, each in a section behind a thin divider.
  */
+/**
+ * For small marks beside the logo (the Supporter crown, the Beta pill): sits them on the wordmark's bottom line
+ * ("PLAYGROUND") instead of centering them in the header. The wordmark ends 11px above the header's bottom edge.
+ * Below lg the wordmark is hidden, so they center on the icon instead.
+ */
+export const brandBaseline = "lg:mb-[11px] lg:self-end";
+
 export function SiteHeader({
   current,
   builds,
@@ -126,7 +133,7 @@ export function SiteHeader({
             <Brand />
           </a>
         </h1>
-        <SupporterMark />
+        <SupporterMark className={brandBaseline} />
         {nav}
         <div className="ml-auto flex shrink-0 items-center gap-3">
           {navEnd}

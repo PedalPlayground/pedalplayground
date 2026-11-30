@@ -1,4 +1,5 @@
 import { PLAN_NAME, trackCheckoutResult } from "./lib/support";
+import { brandBaseline } from "./components/SiteTabs";
 import { withTool } from "./lib/analytics";
 import { useEffect, useState } from "react";
 import { trackPage } from "./lib/analytics";
@@ -232,7 +233,7 @@ export function App() {
           <>
             {BETA && (
             <>
-              <span className="rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand max-lg:hidden">Beta</span>
+              <span className={`rounded-full bg-brand/10 px-2 py-0.5 text-xs font-medium text-brand max-lg:hidden ${brandBaseline}`}>Beta</span>
               {FEEDBACK_URL && (
                 <a href={FEEDBACK_URL} target="_blank" rel="noreferrer" className="truncate text-xs text-ink-muted hover:text-ink hover:underline max-xl:hidden">
                   Send Feedback

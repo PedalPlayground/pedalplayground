@@ -27,6 +27,6 @@ export function SupporterBadge({ perk = false, className = "" }: { perk?: boolea
 }
 
 /** The badge beside the logo in the site header, shown only to Supporters. */
-export function SupporterMark() {
-  return useIsSupporter() ? <SupporterBadge /> : null;
+export function SupporterMark({ className = "" }: { className?: string }) {
+  return useIsSupporter() ? <SupporterBadge className={className} /> : null;
 }
