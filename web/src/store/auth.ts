@@ -17,8 +17,11 @@ interface AuthState {
    * Returns an error message, or null on success.
    */
   sendCode: (email: string, username?: string) => Promise<string | null>;
-  /** Signs in with email and password. Returns an error message, or null on success. */
-  signInWithPassword: (email: string, password: string) => Promise<string | null>;
+  /**
+   * Signs in with an email or a username (anything without an "@"), and a password. Returns an error message, or
+   * null on success.
+   */
+  signInWithPassword: (login: string, password: string) => Promise<string | null>;
   /**
    * Creates an account with a password. "confirm" means the account exists but the email must be confirmed first
    * (when the project requires it); otherwise the user is signed in.
@@ -55,6 +58,28 @@ const friendly = (message: string) =>
 /** The profile trigger refuses a username someone grabbed a moment earlier, which surfaces as a database error. */
 const signUpError = (message: string) =>
   /database error saving new user/i.test(message) ? "That username was just taken. Try another." : message;
+
+/**
+ * Supabase only signs in by email, so the sign-in-username edge function looks up the email server-side and signs in
+ * there, sending back only the session. The email never reaches the browser.
+ */
+async function signInWithUsername(username: string, password: string): Promise<string | null> {
+  if (!supabase) return "Cloud sign-in is not configured.";
+  const { data, error } = await supabase.functions.invoke<{ access_token: string; refresh_token: string }>("sign-in-username", {
+    body: { username, password },
+  });
+  if (error || !data?.access_token) {
+    // A non-2xx reply carries the server's message in the response body.
+    const res = (error as { context?: unknown } | null)?.context;
+    const reply = res instanceof Response ? ((await res.json().catch(() => null)) as { error?: string } | null) : null;
+    if (!reply?.error) return "Couldn't reach sign-in. Check your connection and try again.";
+    return /don't match/i.test(reply.error)
+      ? "That username and password don't match. If you signed up with an email link, sign in with your email instead."
+      : friendly(reply.error);
+  }
+  const { error: sessionError } = await supabase.auth.setSession({ access_token: data.access_token, refresh_token: data.refresh_token });
+  return sessionError ? friendly(sessionError.message) : null;
+}
 
 export const useAuth = create<AuthState>((set, get) => ({
   user: null,
@@ -108,9 +133,14 @@ export const useAuth = create<AuthState>((set, get) => ({
     return error ? signUpError(error.message) : null;
   },
 
-  signInWithPassword: async (email, password) => {
+  signInWithPassword: async (login, password) => {
     if (!supabase) return "Cloud sign-in is not configured.";
-    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!login.includes("@")) {
+      const err = await signInWithUsername(login, password);
+      if (!err) track("login", { method: "username" });
+      return err;
+    }
+    const { error } = await supabase.auth.signInWithPassword({ email: login, password });
     if (!error) {
       track("login", { method: "password" });
       return null;
