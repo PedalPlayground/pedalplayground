@@ -30,9 +30,11 @@ async function syncSubscription(subscriptionId: string, userHint?: string | null
   // A late "deleted" event for an old subscription must not wipe out a newer active one.
   const { data: existing } = await admin
     .from("subscriptions")
-    .select("stripe_subscription_id")
+    .select("stripe_subscription_id,lifetime")
     .eq("user_id", userId)
     .maybeSingle();
+  // A Founding Supporter is a Supporter for life: no subscription event changes that.
+  if (existing?.lifetime) return;
   if (existing?.stripe_subscription_id && existing.stripe_subscription_id !== sub.id && !ACTIVE_STATUSES.includes(sub.status)) {
     return;
   }
@@ -55,6 +57,38 @@ async function syncSubscription(subscriptionId: string, userHint?: string | null
     { onConflict: "user_id" },
   );
   if (error) throw error;
+}
+
+/** A paid Founding Supporter checkout: mark the user a Supporter for life and end any subscription they had. */
+async function grantLifetime(session: Stripe.Checkout.Session) {
+  const userId = session.metadata?.user_id ?? session.client_reference_id;
+  if (!userId) {
+    console.warn(`No user on lifetime checkout ${session.id}; ignoring`);
+    return;
+  }
+  const { data: existing } = await admin.from("subscriptions").select("stripe_subscription_id").eq("user_id", userId).maybeSingle();
+  const line = await stripe.checkout.sessions.listLineItems(session.id, { limit: 1 });
+  const { error } = await admin.from("subscriptions").upsert(
+    {
+      user_id: userId,
+      stripe_customer_id: typeof session.customer === "string" ? session.customer : session.customer?.id ?? null,
+      stripe_subscription_id: null,
+      status: "active",
+      lifetime: true,
+      price_id: line.data[0]?.price?.id ?? null,
+      current_period_end: null,
+      cancel_at_period_end: false,
+      updated_at: new Date().toISOString(),
+    },
+    { onConflict: "user_id" },
+  );
+  if (error) throw error;
+  // They paid for life, so stop charging them for the old plan.
+  if (existing?.stripe_subscription_id) {
+    await stripe.subscriptions.cancel(existing.stripe_subscription_id).catch((e) =>
+      console.warn(`Could not cancel ${existing.stripe_subscription_id} after lifetime purchase`, e)
+    );
+  }
 }
 
 Deno.serve(async (req) => {
@@ -80,6 +114,8 @@ Deno.serve(async (req) => {
         if (session.mode === "subscription" && session.subscription) {
           const id = typeof session.subscription === "string" ? session.subscription : session.subscription.id;
           await syncSubscription(id, session.client_reference_id);
+        } else if (session.mode === "payment" && session.metadata?.kind === "lifetime" && session.payment_status === "paid") {
+          await grantLifetime(session);
         }
         break;
       }

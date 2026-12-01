@@ -1,3 +1,6 @@
+import { FOUNDING_NAME, PLAN_NAME } from "../lib/support";
+import { useSupporterKind } from "../lib/supporters";
+import { crownColor, SupporterIcon } from "./SupporterBadge";
 import { tip } from "./Tooltip";
 
 /** A name that links somewhere: a username (their boards in Explore) or a brand (its Gear page). Usernames show without an @. */
@@ -14,12 +17,29 @@ export const teamRole = (username: string | null | undefined) => (username ? (TE
 const pill = "inline-flex h-[18px] shrink-0 items-center rounded-full px-1.5 text-[11px] font-semibold leading-none";
 
 /**
- * Small marks after a username: a Builder pill when it's the board's owner talking, and a brand check for Pedal
- * Playground's own accounts (its tooltip and accessible name say Creator). Renders nothing for anyone else.
+ * RoleBadges in a wrapper that only renders when there's a mark to show, for places where an empty wrapper would leave
+ * a gap (the Gallery card's name row, the board panel's byline).
+ */
+export function RoleBadgesSlot({ username, className }: { username: string | null | undefined; className: string }) {
+  const supporter = useSupporterKind(username);
+  if (!teamRole(username) && !supporter) return null;
+  return (
+    <span className={className}>
+      <RoleBadges username={username} />
+    </span>
+  );
+}
+
+/**
+ * Small marks after a username: a Builder pill when it's the board's owner talking, a brand check for Pedal
+ * Playground's own accounts (its tooltip and accessible name say Creator), and the crown for Supporters. Renders
+ * nothing for anyone else.
  */
 export function RoleBadges({ username, builder }: { username: string | null | undefined; builder?: boolean }) {
   const role = teamRole(username);
-  if (!role && !builder) return null;
+  const supporter = useSupporterKind(username);
+  if (!role && !builder && !supporter) return null;
+  const supporterLabel = supporter === "founder" ? FOUNDING_NAME : PLAN_NAME;
   return (
     <>
       {builder && (
@@ -41,6 +61,12 @@ export function RoleBadges({ username, builder }: { username: string | null | un
             />
             <path d="m8.5 12 2.5 2.5 4.5-5" fill="none" stroke="var(--color-brand-ink)" strokeWidth="2.75" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
+        </span>
+      )}
+      {/* The Supporter crown: the same icon as the header mark, bare like the team check; gold for Founding Supporters. */}
+      {supporter && (
+        <span role="img" aria-label={supporterLabel} className={`inline-flex shrink-0 ${crownColor(supporter === "founder")}`} {...tip(supporterLabel)}>
+          <SupporterIcon size={12} />
         </span>
       )}
     </>

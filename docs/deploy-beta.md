@@ -179,6 +179,16 @@ Never send names, emails, board contents or typed text. To see an event's detail
 event-scoped custom dimension (Admin → Custom definitions). Mark `sign_up` and `upgrade_opened` as key events if you
 want them as conversions.
 
+**Supporter funnel.** In order: `support_nudge_view` (the canvas nudge was shown, once per page load),
+`support_nudge_click` (`from`: `canvas`, `gallery`, `gear`, `settings`, `account_menu` or `upgrade_dialog`) or
+`support_nudge_dismiss` (`from`), `support_page_view` (`from`,
+or `direct`), then `support_gift_click` (`amount`: 5, 10, 25 or `other`; PayPal can't report back whether the gift
+went through) or `support_subscribe_click`, then `upgrade_opened` (`reason`), `begin_checkout` (`interval`, `reason`,
+`value`, `currency`), and back from Stripe either `purchase` (sent once the plan is confirmed, with `transaction_id`,
+`interval`, `value`, `currency`) or `checkout_canceled`. `begin_checkout` and `purchase` are GA4's own ecommerce names,
+so GA's monetization reports pick them up. Mark `purchase`, `support_gift_click` and `begin_checkout` as key events,
+and build a Funnel exploration from the steps above.
+
 **Playground tools.** Every playground control sends one event, `tool_use`, through `trackTool(tool, via)` (or the
 `withTool` wrapper for click handlers) in `web/src/lib/analytics.ts`. New controls should use it too, so one report
 ranks them all.

@@ -1,35 +1,20 @@
-// Returns the Pro prices straight from Stripe, so the upgrade dialog always shows what checkout will charge.
-// Public and read-only: it uses the same price IDs as create-checkout-session and exposes nothing private.
-import { stripe } from "../_shared/clients.ts";
+// Returns the Supporter prices straight from Stripe, so the upgrade dialog always shows what checkout will charge.
+// Public and read-only: the same prices create-checkout-session uses (see _shared/prices.ts), nothing private.
 import { handler } from "../_shared/http.ts";
+import { foundingLimit, foundingSpotsLeft, supporterPrices, type PriceInfo } from "../_shared/prices.ts";
 
-interface PriceInfo {
-  /** Smallest currency unit, e.g. cents. */
-  amount: number;
-  currency: string;
-  interval: string;
-}
-
-const CACHE_MS = 10 * 60 * 1000;
-let cached: { at: number; prices: Record<"month" | "year", PriceInfo | null> } | null = null;
-
-async function load(id: string | undefined): Promise<PriceInfo | null> {
-  if (!id) return null;
-  const p = await stripe.prices.retrieve(id);
-  if (p.unit_amount == null || !p.active) return null;
-  return { amount: p.unit_amount, currency: p.currency, interval: p.recurring?.interval ?? "" };
-}
+// The app only needs the amount; the price ID stays server-side.
+const strip = (p: PriceInfo | null) => (p ? { amount: p.amount, currency: p.currency, interval: p.interval } : null);
 
 Deno.serve(
   handler(async () => {
-    // Warm function instances reuse this, which keeps Stripe calls rare. Price changes show up within 10 minutes.
-    if (!cached || Date.now() - cached.at > CACHE_MS) {
-      const [month, year] = await Promise.all([
-        load(Deno.env.get("STRIPE_PRICE_MONTHLY")),
-        load(Deno.env.get("STRIPE_PRICE_YEARLY")),
-      ]);
-      cached = { at: Date.now(), prices: { month, year } };
-    }
-    return cached.prices;
+    const { month, year, lifetime } = await supporterPrices();
+    // The Founding Supporter offer disappears once its spots are gone (or before its price exists).
+    const left = lifetime ? await foundingSpotsLeft().catch(() => 0) : 0;
+    return {
+      month: strip(month),
+      year: strip(year),
+      lifetime: lifetime && left > 0 ? { ...strip(lifetime), left, limit: foundingLimit() } : null,
+    };
   }),
 );

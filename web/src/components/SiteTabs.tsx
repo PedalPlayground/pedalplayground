@@ -3,6 +3,7 @@ import { useHasBoards } from "../lib/useHasBoards";
 import { useIsEditor } from "../lib/useIsEditor";
 import { useId, type ReactNode } from "react";
 import { Brand } from "./Logo";
+import { SupporterMark } from "./SupporterBadge";
 
 /**
  * My Playgrounds: a solid rounded board with two rails cut out (a mask, so the header shows through), drawn on Lucide's
@@ -98,11 +99,17 @@ const section = "flex shrink-0 items-center";
  * The header on every page: the brand and `nav` (beta links) at the left; `navEnd` (save status) and the Gallery, Gear, My Boards
  * What's New at the right; then Admin (catalog editors) and the account, each in a section behind a thin divider.
  */
+/**
+ * For small marks beside the logo (the Supporter crown, the Beta pill): centers them on the wordmark's second line
+ * ("PLAYGROUND"), whose middle sits 7px below the header's middle. Below lg the wordmark is hidden, so they center on
+ * the icon instead.
+ */
+export const brandBaseline = "lg:translate-y-[7px]";
+
 export function SiteHeader({
   current,
   builds,
   updates,
-  brandExtra,
   nav,
   navEnd,
   account,
@@ -111,7 +118,6 @@ export function SiteHeader({
   current: SitePage;
   builds?: ReactNode;
   updates?: ReactNode;
-  brandExtra?: ReactNode;
   nav?: ReactNode;
   navEnd?: ReactNode;
   account?: ReactNode;
@@ -127,7 +133,7 @@ export function SiteHeader({
             <Brand />
           </a>
         </h1>
-        {brandExtra}
+        <SupporterMark className={brandBaseline} />
         {nav}
         <div className="ml-auto flex shrink-0 items-center gap-3">
           {navEnd}
