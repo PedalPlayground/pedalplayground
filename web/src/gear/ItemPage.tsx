@@ -1,8 +1,8 @@
-import { ArrowLeft, MessageSquareWarning, Pencil, Plus } from "lucide-react";
+import { ArrowLeft, MessageSquareWarning, Pencil, Plus, ShoppingBag } from "lucide-react";
 import { PhotoViewer } from "../components/PhotoViewer";
 import { gearParams, track, trackPage } from "../lib/analytics";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { affiliateProps, buyLinks, DISCLOSURE } from "../lib/affiliate";
+import { affiliateProps, buyLabel, buyLinks, DISCLOSURE, trackBuy } from "../lib/affiliate";
 import { canvasImageUrl, itemTypes, thumbUrl, type Kind, type Manifest } from "../lib/catalog";
 import { boardUrl, fetchFeaturedOn, type FeaturedBoard } from "../lib/gallery";
 import { handoffHref } from "../lib/handoff";
@@ -175,9 +175,11 @@ export function ItemPage({
                   key={b.store}
                   href={b.href}
                   {...affiliateProps}
-                  className="press flex h-10 items-center justify-center rounded-control bg-soft text-sm font-semibold outline-none hover:bg-soft-hover focus-visible:ring-2 focus-visible:ring-brand"
+                  onClick={() => trackBuy(b, "gear_page", `${item.brand} ${item.name}`)}
+                  className="press flex h-10 items-center justify-center gap-1.5 rounded-control bg-soft text-sm font-semibold outline-none hover:bg-soft-hover focus-visible:ring-2 focus-visible:ring-brand"
                 >
-                  Find it on {b.store}
+                  <ShoppingBag size={16} strokeWidth={2.25} />
+                  {buyLabel(b)}
                 </a>
               ))}
               <p className="text-xs text-ink-muted">{DISCLOSURE}</p>

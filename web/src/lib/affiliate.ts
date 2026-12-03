@@ -1,5 +1,8 @@
+import { track } from "./analytics";
+import type { Item } from "./types";
+
 /**
- * Affiliate "Buy" links for the Equipment List. Every store goes through Awin, so the
+ * Affiliate "Buy" links: Gear pages, the selection menus on the playground, and the Equipment List. Every store goes through Awin, so the
  * publisher ID and each store's Awin advertiser ID live here and nowhere else.
  *
  * Off unless VITE_BUY_LINKS=true, so nothing shows before a store approves the account.
@@ -51,6 +54,29 @@ export function buyLinks(brand: string, name: string): BuyLink[] {
   if (!query || query === "Untitled") return [];
   return STORES.filter((s) => s.enabled && s.awinId).map((s) => ({ store: s.name, href: awin(s, s.search(query)) }));
 }
+
+/** The first store's link for a placed catalog item (its label is "Brand Name"), or null for custom gear. */
+export const placedBuyLink = (item: Item | undefined): BuyLink | null =>
+  item && !item.custom && item.image ? (buyLinks("", item.label)[0] ?? null) : null;
+
+/**
+ * Where a Buy link was clicked, for the `buy_click` event: a Gear page, one of the playground's selection menus, or
+ * the Equipment List.
+ */
+export type BuyFrom = "gear_page" | "side_menu" | "object_menu" | "right_click" | "equipment_list";
+
+/** Counts a Buy link click as `buy_click`, with the store, where it was and the gear's public catalog name. */
+export const trackBuy = (link: BuyLink, from: BuyFrom, gearName: string) =>
+  track("buy_click", { store: link.store, from, gear_name: gearName.slice(0, 100) });
+
+/** Opens a placed item's store search in a new tab (the selection menus), so the playground stays as it is. */
+export const openBuyLink = (item: Item, link: BuyLink, from: BuyFrom) => {
+  trackBuy(link, from, item.label);
+  window.open(link.href, "_blank", "noopener");
+};
+
+/** The label for a Buy link everywhere it shows. They open a store search, so "Find", not "Buy". */
+export const buyLabel = (link: BuyLink) => `Find on ${link.store}`;
 
 /** Shown under the list whenever Buy links are on. */
 export const DISCLOSURE = "Buy links go to our retail partners. Pedal Playground may earn a commission on purchases, at no extra cost to you.";
