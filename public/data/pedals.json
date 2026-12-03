@@ -10803,6 +10803,13 @@
 	},
 	{
 		"Brand": "Collision Devices",
+		"Name": "Snack Reverb",
+		"Width": 1.97,
+		"Height": 5.36,
+		"Image": "collision-devices-snack-reverb.png"
+	},
+	{
+		"Brand": "Collision Devices",
 		"Name": "Tars",
 		"Width": 4.1,
 		"Height": 4.86,
@@ -13418,6 +13425,20 @@
 		"Width": 2.6,
 		"Height": 4.94,
 		"Image": "diamond-vibrato-2024.png"
+	},
+	{
+		"Brand": "Diamond",
+		"Name": "Vibrato DLX",
+		"Width": 3.77,
+		"Height": 4.84,
+		"Image": "diamond-vibrato-dlx.png"
+	},
+	{
+		"Brand": "Diamond",
+		"Name": "Vibrato DLX (That Pedal Show)",
+		"Width": 3.77,
+		"Height": 4.84,
+		"Image": "diamond-vibrato-dlx-tps.png"
 	},
 	{
 		"Brand": "Diezel",
