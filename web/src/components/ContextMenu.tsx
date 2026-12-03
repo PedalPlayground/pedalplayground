@@ -3,6 +3,7 @@ import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import {
   Cable,
   Info,
+  ShoppingBag,
   MessageSquareWarning,
   AlignHorizontalSpaceBetween,
   Group,
@@ -33,6 +34,7 @@ import { hideTip, platformKeys } from "./Tooltip";
 import { itemName } from "../lib/itemName";
 import { openGearInfo, placedItemHref } from "../lib/gearLink";
 import { openSuggestFix } from "./SuggestGearDialog";
+import { buyLabel, openBuyLink, placedBuyLink } from "../lib/affiliate";
 
 type Kind = "canvas" | "object";
 
@@ -119,6 +121,7 @@ function ObjectItems() {
   const selected = s.items.filter((i) => s.selected.includes(i.id));
   if (!selected.length) return null;
   const single = selected.length === 1 ? selected[0] : undefined;
+  const buy = placedBuyLink(single);
   const locked = selected.every((i) => i.locked);
   return (
     <>
@@ -154,6 +157,7 @@ function ObjectItems() {
       {single?.kind === "pedal" && <Row icon={<Cable {...ICON} />} label="Plugs" shortcut="P" onSelect={withTool("plugs", "right_click", () => useUi.getState().setPlugEditing(single.id))} />}
       {placedItemHref(single) && <Row icon={<Info {...ICON} />} label="Info" onSelect={withTool("gear_info", "right_click", () => openGearInfo(single))} />}
       {placedItemHref(single) && <Row icon={<MessageSquareWarning {...ICON} />} label="Suggest a Fix…" onSelect={withTool("suggest_fix", "right_click", () => openSuggestFix(single))} />}
+      {single && buy && <Row icon={<ShoppingBag {...ICON} />} label={buyLabel(buy)} onSelect={() => openBuyLink(single, buy, "right_click")} />}
       <Row icon={<Trash2 {...ICON} />} label="Remove" shortcut="Delete" onSelect={withTool("remove", "right_click", s.deleteSelected)} danger />
     </>
   );

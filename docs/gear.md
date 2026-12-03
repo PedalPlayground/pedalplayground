@@ -41,8 +41,9 @@ reads the same `catalog.json` as the playground, so it needs no database pieces 
   the catalog has them, and the date it was added.
 - **Add to My Playground** links to `/#pp-add=<kind>:<image key>` (`lib/handoff.ts`). The playground waits for the
   catalog, adds the item to the open board, records the add for trending, and shows "Added …".
-- **Buy links** use `buyLinks()` from `lib/affiliate.ts`, so they only show where `VITE_BUY_LINKS=true` (today just
-  `.env.local`).
+- **Find on Reverb** (under Add to My Playground) uses `buyLinks()` from `lib/affiliate.ts`: a Reverb search for the
+  brand and name, through our Awin affiliate link, with the disclosure line under it. On where `VITE_BUY_LINKS=true`
+  (`.env.beta` and `.env.production`). Clicks send `buy_click` (store, from, gear_name).
 - **Featured on**: public gallery boards whose latest version uses the item, most liked first (up to 12), from the
   `gear_featured_on` RPC (`supabase/migrations/20261107120000_gear_featured_on.sql`). Hidden until that's applied.
 - **More from <brand>** (most used first, with See all) and **Similar size** (other brands within 0.2″, or 1″ for
