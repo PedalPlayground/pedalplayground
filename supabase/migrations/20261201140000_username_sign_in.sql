@@ -15,6 +15,7 @@ create index if not exists username_sign_in_attempts_ip_idx on public.username_s
 
 -- No policies: only the service role (the edge function) reads or writes it.
 alter table public.username_sign_in_attempts enable row level security;
+revoke all on table public.username_sign_in_attempts from anon, authenticated;
 
 -- Records the attempt, then returns { allowed, email }. allowed is false past 10 tries for a username or 30 from one
 -- IP address in 15 minutes. email is null when no account has the username.
