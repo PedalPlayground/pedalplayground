@@ -2,6 +2,7 @@ import { withTool } from "../lib/analytics";
 import {
   Cable,
   Info,
+  ShoppingBag,
   MessageSquareWarning,
   AlignHorizontalSpaceBetween,
   ArrowDownToLine,
@@ -30,6 +31,7 @@ import { useState, type ReactNode } from "react";
 import { itemName } from "../lib/itemName";
 import { openGearInfo, placedItemHref } from "../lib/gearLink";
 import { openSuggestFix } from "./SuggestGearDialog";
+import { buyLabel, openBuyLink, placedBuyLink } from "../lib/affiliate";
 import { isOneGroup, usePlayground } from "../store/playground";
 import { useUi } from "../store/ui";
 import { tip } from "./Tooltip";
@@ -166,6 +168,7 @@ export function ObjectStack() {
   // Someone else's board is view-only: no editing tools even if something ends up selected.
   if (!s.selected.length || viewing) return null;
   const single = s.selected.length === 1 ? s.items.find((i) => i.id === s.selected[0]) : undefined;
+  const buy = placedBuyLink(single);
   const picked = s.items.filter((i) => s.selected.includes(i.id));
   const locked = picked.every((i) => i.locked);
   const grouped = isOneGroup(picked);
@@ -210,6 +213,7 @@ export function ObjectStack() {
       {single?.kind === "pedal" && <Row {...row} icon={<Cable size={16} />} label="Plugs" shortcut="P" onClick={withTool("plugs", "side_menu", () => useUi.getState().setPlugEditing(single.id))} />}
       {placedItemHref(single) && <Row {...row} icon={<Info size={16} />} label="Info" onClick={withTool("gear_info", "side_menu", () => openGearInfo(single))} />}
       {placedItemHref(single) && <Row {...row} icon={<MessageSquareWarning size={16} />} label="Suggest a Fix…" onClick={withTool("suggest_fix", "side_menu", () => openSuggestFix(single))} />}
+      {single && buy && <Row {...row} icon={<ShoppingBag size={16} />} label={buyLabel(buy)} onClick={() => openBuyLink(single, buy, "side_menu")} />}
       <Row {...row} icon={<Trash2 size={16} />} label="Remove" shortcut="Del" onClick={withTool("remove", "side_menu", s.deleteSelected)} danger />
     </Shell>
   );
