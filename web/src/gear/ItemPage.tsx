@@ -176,7 +176,7 @@ export function ItemPage({
                   href={b.href}
                   {...affiliateProps}
                   onClick={() => trackBuy(b, "gear_page", `${item.brand} ${item.name}`)}
-                  className="press flex h-10 items-center justify-center gap-1.5 rounded-control bg-soft text-sm font-semibold outline-none hover:bg-soft-hover focus-visible:ring-2 focus-visible:ring-brand"
+                  className={`press flex h-10 items-center justify-center gap-1.5 rounded-control text-sm font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 ${b.button}`}
                 >
                   <ShoppingBag size={16} strokeWidth={2.25} />
                   {buyLabel(b)}
