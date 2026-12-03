@@ -53,6 +53,9 @@
   --color-group: #9b4ee0;
   --color-guide: #f0458f;
   --color-tangerine: #e8622c;
+  /* Reverb's own orange (their buttons on reverb.com), for Find on Reverb. Same in dark mode, like their site. */
+  --color-reverb: #ff6200;
+  --color-reverb-hover: #e85900;
   --color-lagoon: #0f97a8;
 
   /* Tooltips and action toasts. */

@@ -18,6 +18,8 @@ interface Store {
   awinId: string;
   /** The store's own search page for a query. */
   search: (query: string) => string;
+  /** Button classes in the store's own color, for the main Buy button (Gear pages). */
+  button: string;
   /** Turn a store on once it has approved the account. */
   enabled: boolean;
 }
@@ -27,6 +29,7 @@ const STORES: Store[] = [
     name: "Reverb",
     awinId: "67144",
     search: (q) => `https://reverb.com/marketplace?query=${encodeURIComponent(q)}`,
+    button: "bg-reverb text-white hover:bg-reverb-hover",
     enabled: true,
   },
   {
@@ -34,6 +37,7 @@ const STORES: Store[] = [
     name: "Sweetwater",
     awinId: "",
     search: (q) => `https://www.sweetwater.com/store/search.php?s=${encodeURIComponent(q)}`,
+    button: "bg-soft text-ink hover:bg-soft-hover",
     enabled: false,
   },
 ];
@@ -45,6 +49,8 @@ const awin = (store: Store, url: string) =>
 export interface BuyLink {
   store: string;
   href: string;
+  /** Button classes in the store's color. */
+  button: string;
 }
 
 /** Search links for a piece of gear at each enabled store, or none when Buy links are off. */
@@ -52,7 +58,7 @@ export function buyLinks(brand: string, name: string): BuyLink[] {
   if (!BUY_LINKS) return [];
   const query = [brand === "Custom" ? "" : brand, name].filter(Boolean).join(" ").trim();
   if (!query || query === "Untitled") return [];
-  return STORES.filter((s) => s.enabled && s.awinId).map((s) => ({ store: s.name, href: awin(s, s.search(query)) }));
+  return STORES.filter((s) => s.enabled && s.awinId).map((s) => ({ store: s.name, href: awin(s, s.search(query)), button: s.button }));
 }
 
 /** The first store's link for a placed catalog item (its label is "Brand Name"), or null for custom gear. */
