@@ -13,7 +13,7 @@ import { useRestriction } from "../store/standing";
 import { useAuth } from "../store/auth";
 import { tip } from "../components/Tooltip";
 import { track, trackPage } from "../lib/analytics";
-import { RoleBadges, teamRole, nameLink } from "../components/RoleBadge";
+import { RoleBadgesSlot, nameLink } from "../components/RoleBadge";
 import { LabeledSelect } from "../components/LabeledSelect";
 import { DensitySwitch, useDensity, type Density } from "../components/DensitySwitch";
 
@@ -323,6 +323,7 @@ export function GalleryApp() {
         {filteredUser && (
           <p className="mt-4 text-sm text-ink-muted">
             Boards by <span className="font-semibold text-ink">{filteredUser}</span>
+            <RoleBadgesSlot username={filteredUser} className="ml-1.5 inline-flex -translate-y-px align-middle" />
             <button
               type="button"
               onClick={() => {
@@ -473,11 +474,7 @@ function BoardCard({
                 {board.username}
               </button>
             )}
-            {teamRole(board.username) && (
-              <span className="relative z-10 -ml-1.5 flex">
-                <RoleBadges username={board.username} />
-              </span>
-            )}
+            <RoleBadgesSlot username={board.username} className="relative z-10 -ml-1.5 flex" />
             {pedals}
         </div>
         {board.description && !compact && <p className="mt-1 line-clamp-2 text-[13px] text-ink-muted">{board.description}</p>}

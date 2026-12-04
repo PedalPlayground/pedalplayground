@@ -30,7 +30,8 @@ The larger prioritized plan lives in `docs/handoff.md` ("Prioritized next steps"
     color, named the industry-standard way (e.g. `brand-50` to `brand-950`).
 19. Add a button to suggest a catalog pedalboard (or a custom one) when multiple pedals are selected.
 20. Equipment List Buy links (step 4): a Buy button on Need to Buy items that opens a Reverb search through an
-    affiliate link, with a disclosure line. Waits on Trav's Reverb approval on Awin.
+    affiliate link, with a disclosure line. Built, and Reverb approved us on Awin (2026-12-03); it shows once the
+    Equipment List tab comes back. Gear pages and the selection menus already have "Find on Reverb".
 21. Two catalog pedals appear twice with different images or sizes: Kingtone The Octaland (4.7″ vs 5.09″ wide) and
     MXR Super Comp (two images). Check which are real variants, and rename or remove the rest.
 22. Multiple languages (translate the site's UI). Post-MVP, not yet prioritized.

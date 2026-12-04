@@ -1,7 +1,8 @@
 import { supabase } from "./supabase";
 
 export type Plan = "free" | "pro";
-export type Interval = "month" | "year";
+/** "lifetime" is the one-time Founding Supporter payment. */
+export type Interval = "month" | "year" | "lifetime";
 
 export interface Entitlements {
   plan: Plan;
@@ -11,6 +12,8 @@ export interface Entitlements {
   status: string | null;
   currentPeriodEnd: string | null;
   cancelAtPeriodEnd: boolean;
+  /** A Founding Supporter: paid once, a Supporter for life. */
+  lifetime: boolean;
 }
 
 interface EntitlementsRow {
@@ -20,6 +23,8 @@ interface EntitlementsRow {
   status: string | null;
   current_period_end: string | null;
   cancel_at_period_end: boolean;
+  /** Missing until the founding_supporters migration is applied. */
+  lifetime?: boolean;
 }
 
 /** Thrown when billing hasn't been set up on the backend yet (the migration isn't applied). */
@@ -41,6 +46,7 @@ export async function fetchEntitlements(): Promise<Entitlements> {
     status: r.status,
     currentPeriodEnd: r.current_period_end,
     cancelAtPeriodEnd: r.cancel_at_period_end,
+    lifetime: !!r.lifetime,
   };
 }
 
@@ -71,11 +77,16 @@ export interface Price {
   amount: number;
   currency: string;
 }
-export type Prices = Record<Interval, Price | null>;
+export interface Prices {
+  month: Price | null;
+  year: Price | null;
+  /** The Founding Supporter offer, or null once its spots are gone (or before its price exists in Stripe). */
+  lifetime?: (Price & { left: number; limit: number }) | null;
+}
 
 let pricesRequest: Promise<Prices> | null = null;
 
-/** Pro prices as Stripe has them, fetched once per page load. */
+/** Supporter prices as Stripe has them, fetched once per page load. */
 export function fetchPrices(): Promise<Prices> {
   if (!supabase) return Promise.reject(new Error("Cloud is not configured."));
   const client = supabase;

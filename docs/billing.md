@@ -1,6 +1,7 @@
 # Billing and plans
 
-Free accounts keep **3 saved playgrounds**; Pro accounts keep **unlimited**. Payments run through
+Free accounts keep **4 saved boards**; Supporters keep **unlimited**. The paid plan is shown as **Supporter** everywhere
+(`PLAN_NAME` in `web/src/lib/support.ts`); the code and database still call it `pro`. Payments run through
 Stripe Checkout (hosted by Stripe, so card details never touch our code) and the Stripe customer portal
 (update card, switch plan, cancel, invoices).
 
@@ -16,29 +17,58 @@ App ◀── my_entitlements() (plan, limit, usage) ─────────
 - `supabase/migrations/20261023000000_billing.sql`: `plan_limits`, `subscriptions`, `user_plan()`,
   the limit trigger on `playgrounds`, and `my_entitlements()`.
 - `supabase/functions/`: `create-checkout-session`, `create-portal-session`, `stripe-webhook`, `get-prices`.
-- The upgrade dialog shows prices from `get-prices`, which reads the same `STRIPE_PRICE_*` IDs from Stripe (cached
-  for 10 minutes per function instance). Change a price in Stripe, point the secret at the new price ID, and the
-  dialog follows.
+- **Prices live only in Stripe.** `get-prices` and `create-checkout-session` find them by lookup key
+  (`supporter_monthly`, `supporter_yearly`; `supabase/functions/_shared/prices.ts`), cached for a minute. To change a
+  price: add a new price to the Supporter product in Stripe, give it the same lookup key under Advanced options and tick
+  "Transfer lookup key", then archive the old price. Nothing changes in Supabase. Existing subscribers stay on their
+  old price until you move them. `STRIPE_PRICE_MONTHLY` / `STRIPE_PRICE_YEARLY` are only a fallback for a period with
+  no lookup key.
 - The **database enforces the limit**, not the UI: inserting a playground past the limit fails with
   HTTP 402 (`playground_limit_reached`). The UI only reads `my_entitlements()` to explain it nicely.
 - The webhook is the only writer of `subscriptions`. Clients can read their own row and nothing else.
+
+## Founding Supporters (one-time, for life)
+
+- A one-time price on the Supporter product with lookup key `supporter_lifetime` (fallback secret
+  `STRIPE_PRICE_LIFETIME`). Change the amount the same way as the other prices: a new one-time price with the same
+  lookup key, "Transfer lookup key", archive the old one.
+- `FOUNDING_LIMIT` (edge function secret, default 100) caps how many can be sold. `get-prices` returns the offer with
+  the spots left, and stops returning it when none are left, so the option disappears from the site by itself.
+- Checkout runs in `payment` mode with `metadata.kind = "lifetime"`. On `checkout.session.completed` the webhook sets
+  `subscriptions.lifetime = true`, `status = 'active'`, no period end, and cancels any monthly or yearly subscription
+  the person had. Subscription events never overwrite a lifetime row.
+- Monthly and yearly Supporters can still become Founding Supporters (the dialog then offers only that option).
+- Refunds: refund in Stripe, then run
+  `update public.subscriptions set lifetime = false, status = 'canceled' where user_id = '<user uuid>';`
+- Needs migration `20261130120000_founding_supporters.sql` (adds the `lifetime` column and returns it from
+  `my_entitlements()`). Until it runs, checkout for it fails and the app treats everyone as not a founder.
+
+## Support page and nudge
+
+`/support/` (`web/src/support/SupportApp.tsx`) explains the running costs in Trav's voice, then offers the Supporter
+plan (opens the upgrade dialog) and a one-time PayPal gift ($5, $10, $25 or any amount; `lib/support.ts`). While
+`SHOW_PRO` is off it leads with the gift and says plans are coming soon. Links to it: the nudge card in the lower-left
+corner (`SupportNudge`, tablets and up: on the canvas where the "Made with love" credit was, and floating over Gallery
+and Gear; its X hides it for 30 days in that browser, `pp:support-nudge-dismissed`), "Help Keep It Free" in Settings on
+phones, "Support Pedal Playground" in the account and guest menus, and "Give a One-Time Gift Instead" in the upgrade
+dialog. Supporters see none of them. Each link adds `?from=` so analytics can tell them apart.
 
 ## Rules built in (change them in one place each)
 
 | Rule | Where |
 | --- | --- |
-| Free = 3 playgrounds, Pro = unlimited | `plan_limits` table (edit the numbers, no deploy) |
+| Free = 4 boards, Supporter = unlimited | `plan_limits` table (edit the numbers, no deploy) |
 | Sharing and forking are free | nothing gates them; forks count toward the limit like any playground |
 | Downgrade or lapse | Existing playgrounds are never removed or locked; only *creating new* ones is blocked |
 | `past_due` keeps Pro while Stripe retries payment | `user_plan()` and `ACTIVE_STATUSES` in `_shared/clients.ts` (keep the two in sync) |
 | 3 day grace after the paid period ends | `user_plan()` (covers a late renewal webhook) |
-| When a free user hits the limit | "New playground" opens the upgrade dialog; a save that would create one shows "Not saved to your account · Upgrade" and the board stays on this device |
+| When a free user hits the limit | "New Board" opens the upgrade dialog, and the My Boards menu shows a Supporter upsell under it; a save that would create one shows "Not saved to your account · Upgrade" and the board stays on this device |
 
 ## One-time setup
 
 ### 1. Stripe dashboard (use **test mode** first)
 
-1. **Product:** create "Pedal Playground Pro" with two recurring prices (monthly and annual). Copy both price IDs.
+1. **Product:** create "Pedal Playground Supporter" with two recurring prices (monthly and annual). Copy both price IDs.
 2. **Customer portal** (Settings → Billing → Customer portal): enable cancel, update payment method, invoice history
    and plan switching between the two prices.
 3. **Tax:** decide whether to use Stripe Tax. If yes, set it up and then set `STRIPE_AUTOMATIC_TAX=true` below.

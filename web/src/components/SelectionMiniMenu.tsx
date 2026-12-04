@@ -1,5 +1,5 @@
 import { withTool } from "../lib/analytics";
-import { Ellipsis, Group, Lock, LockOpen, Pencil, Ruler, RotateCw, Ungroup } from "lucide-react";
+import { Ellipsis, Group, Lock, LockOpen, Pencil, RotateCw, Ruler, Trash2, Ungroup } from "lucide-react";
 import { useRef } from "react";
 import { itemBounds, PX_PER_INCH } from "../lib/geometry";
 import { isOneGroup, usePlayground } from "../store/playground";
@@ -12,13 +12,15 @@ import { barIconIdle, barIconActive } from "./toolbarStyles";
 const GAP = 12; // between the selection and the pill
 const GAP_BETWEEN = 2; // between buttons
 const PAD = 6; // inside the pill (as the side menus)
+/** The divider before Remove: 1px line, 2px margin each side (as the plug mini menu). */
+const DIVIDER = 5;
 /** Where the pill stops short of the bottom edge: touch screens have the full-width nav there. */
 const NAV_ROOM = 84;
 
 /** Icon buttons: bigger on touch screens. */
 const button = "press grid size-8 place-items-center rounded-control outline-none focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:size-11 pointer-coarse:rounded-control [&_svg]:size-4 pointer-coarse:[&_svg]:size-[21px]";
 
-/** A little menu that follows the selection: Lock, Rotate, Plugs (one pedal), Edit (custom gear) and ••• for the full right-click menu. Not on phones. */
+/** A little menu that follows the selection: Lock, Rotate, Plugs (one pedal), Edit (custom gear), ••• for the full right-click menu, and Remove (red, after a divider, as the plug mini menu). */
 export function SelectionMiniMenu() {
   const s = usePlayground();
   const touch = useMediaQuery("(pointer: coarse)");
@@ -43,13 +45,13 @@ export function SelectionMiniMenu() {
   const top = s.view.y + Math.min(...b.map((v) => v.top)) * scale;
   // Centered under it; above it when there's no room below; kept on screen, clear of the docked gear panel.
   const editable = chosen.length === 1 && chosen[0].custom ? chosen[0] : undefined;
-  // Lock, Rotate/Group, (Edit), More.
+  // Lock, Rotate/Group, (Space Between), (Plugs), (Edit), More, Remove.
   const spaceable = chosen.length > 1;
   const pedal = chosen.length === 1 && chosen[0].kind === "pedal" ? chosen[0] : undefined;
-  const buttons = 3 + (editable ? 1 : 0) + (spaceable ? 1 : 0) + (pedal ? 1 : 0);
+  const buttons = 4 + (editable ? 1 : 0) + (spaceable ? 1 : 0) + (pedal ? 1 : 0);
   const size = touch ? 44 : 32;
   const H = size + PAD * 2;
-  const halfW = (buttons * size + (buttons - 1) * GAP_BETWEEN + PAD * 2) / 2;
+  const halfW = (buttons * size + buttons * GAP_BETWEEN + DIVIDER + PAD * 2) / 2;
   const cx = Math.min(Math.max((left + right) / 2, s.coverLeft + halfW + 8), s.viewport.w - halfW - 8);
   const below = bottom + GAP;
   const y = below + H > s.viewport.h - (touch ? NAV_ROOM : 8) ? Math.max(8, top - GAP - H) : below;
@@ -121,6 +123,15 @@ export function SelectionMiniMenu() {
       )}
       <button aria-label="More" aria-haspopup="menu" {...tip("More", { side: "bottom" })} onClick={withTool("more", "mini_menu", more)} className={`${button} ${barIconIdle}`}>
         <Ellipsis size={16} />
+      </button>
+      <span className="mx-0.5 h-5 w-px bg-line" />
+      <button
+        aria-label="Remove"
+        {...tip("Remove", { shortcut: "Delete", side: "bottom" })}
+        onClick={withTool("remove", "mini_menu", s.deleteSelected)}
+        className={`${button} text-danger hover:bg-danger/10 active:bg-danger/20`}
+      >
+        <Trash2 size={16} />
       </button>
     </div>
   );

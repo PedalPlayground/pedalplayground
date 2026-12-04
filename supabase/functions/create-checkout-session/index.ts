@@ -2,21 +2,29 @@
 // Card details are entered on Stripe's hosted page; this code never sees them.
 import { ACTIVE_STATUSES, admin, HttpError, requireUser, siteUrl, stripe } from "../_shared/clients.ts";
 import { handler } from "../_shared/http.ts";
+import { foundingSpotsLeft, supporterPrices } from "../_shared/prices.ts";
 
 Deno.serve(
   handler(async (req) => {
     const user = await requireUser(req);
     const body = await req.json().catch(() => ({}));
-    const price = body.interval === "year" ? Deno.env.get("STRIPE_PRICE_YEARLY") : Deno.env.get("STRIPE_PRICE_MONTHLY");
+    // Found by lookup key in Stripe (see _shared/prices.ts), so it always matches what get-prices shows.
+    const prices = await supporterPrices();
+    // "lifetime" is the one-time Founding Supporter payment; anything else is the monthly or yearly subscription.
+    const lifetime = body.interval === "lifetime";
+    const price = (lifetime ? prices.lifetime : body.interval === "year" ? prices.year : prices.month)?.id;
     if (!price) throw new HttpError(500, "Pricing isn't configured yet.");
 
     const { data: row, error } = await admin
       .from("subscriptions")
-      .select("stripe_customer_id,status")
+      .select("stripe_customer_id,status,lifetime")
       .eq("user_id", user.id)
       .maybeSingle();
     if (error) throw error;
-    if (row && ACTIVE_STATUSES.includes(row.status)) throw new HttpError(409, "You already have an active subscription.");
+    if (row?.lifetime) throw new HttpError(409, "You're already a Founding Supporter.");
+    // A monthly or yearly Supporter may still become a Founding Supporter; the webhook then ends the subscription.
+    if (!lifetime && row && ACTIVE_STATUSES.includes(row.status)) throw new HttpError(409, "You already have an active subscription.");
+    if (lifetime && (await foundingSpotsLeft()) <= 0) throw new HttpError(409, "All the Founding Supporter spots are taken.");
 
     let customer = row?.stripe_customer_id ?? null;
     if (!customer) {
@@ -31,12 +39,19 @@ Deno.serve(
     const site = siteUrl();
     const tax = Deno.env.get("STRIPE_AUTOMATIC_TAX") === "true";
     const session = await stripe.checkout.sessions.create({
-      mode: "subscription",
       customer,
       client_reference_id: user.id,
       line_items: [{ price, quantity: 1 }],
       allow_promotion_codes: true,
-      subscription_data: { metadata: { user_id: user.id } },
+      ...(lifetime
+        ? {
+          mode: "payment" as const,
+          metadata: { user_id: user.id, kind: "lifetime" },
+          payment_intent_data: { metadata: { user_id: user.id, kind: "lifetime" } },
+          // A receipt the buyer can find again in the billing portal.
+          invoice_creation: { enabled: true },
+        }
+        : { mode: "subscription" as const, subscription_data: { metadata: { user_id: user.id } } }),
       success_url: `${site}/?billing=success`,
       cancel_url: `${site}/?billing=canceled`,
       ...(tax ? { automatic_tax: { enabled: true }, customer_update: { address: "auto" as const } } : {}),

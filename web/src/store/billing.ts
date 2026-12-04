@@ -10,7 +10,7 @@ interface BillingState {
   billingEnabled: boolean;
   refresh: () => Promise<Entitlements | null>;
   /** Polls after returning from checkout, since the webhook lands a moment after the redirect. */
-  waitForPro: () => Promise<boolean>;
+  waitForPro: (lifetime?: boolean) => Promise<boolean>;
   clear: () => void;
 }
 
@@ -35,10 +35,11 @@ export const useBilling = create<BillingState>((set, get) => ({
     }
   },
 
-  waitForPro: async () => {
+  // `lifetime` waits for the Founding Supporter flag, since a monthly or yearly Supporter is already "pro".
+  waitForPro: async (lifetime = false) => {
     for (let attempt = 0; attempt < 10; attempt++) {
       const e = await get().refresh();
-      if (e?.plan === "pro") return true;
+      if (e?.plan === "pro" && (!lifetime || e.lifetime)) return true;
       await new Promise((r) => setTimeout(r, 2000));
     }
     return false;
@@ -46,3 +47,17 @@ export const useBilling = create<BillingState>((set, get) => ({
 
   clear: () => set({ entitlements: null }),
 }));
+
+/**
+ * Saved boards against the plan, for the My Boards menu and the All Boards dialog: "2/4" on the free plan, just "7" for
+ * Supporters (no limit). `full` is a free account with no room for another board. Null while the plan hasn't loaded, or
+ * when billing is off.
+ */
+export function useBoardAllowance(count: number): { label: string; full: boolean; max: number | null } | null {
+  const enabled = useBilling((b) => b.billingEnabled);
+  const plan = useBilling((b) => b.entitlements?.plan);
+  const max = useBilling((b) => b.entitlements?.maxPlaygrounds);
+  if (!enabled || !plan || max === undefined) return null;
+  if (plan === "pro" || max === null) return { label: `${count}`, full: false, max: null };
+  return { label: `${count}/${max}`, full: count >= max, max };
+}

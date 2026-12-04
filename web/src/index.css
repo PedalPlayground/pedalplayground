@@ -46,11 +46,16 @@
   --color-positive: #0b8462;
   --color-danger: #d63d52;
   --color-warning: #a86605;
+  /* The Founding Supporter crown. */
+  --color-gold: #b8860b;
   --color-neutral: #2a78b5;
   /* Accents: orchid (group halos), flamingo (snap and size guides), tangerine, lagoon. */
   --color-group: #9b4ee0;
   --color-guide: #f0458f;
   --color-tangerine: #e8622c;
+  /* Reverb's own orange (their buttons on reverb.com), for Find on Reverb. Same in dark mode, like their site. */
+  --color-reverb: #ff6200;
+  --color-reverb-hover: #e85900;
   --color-lagoon: #0f97a8;
 
   /* Tooltips and action toasts. */
@@ -107,6 +112,7 @@
     --color-positive: #3dcf9f;
     --color-danger: #ff7b88;
     --color-warning: #f3b53f;
+    --color-gold: #f2c14e;
     --color-neutral: #6cb6ef;
     --color-group: #c08bff;
     --color-guide: #ff73ad;
@@ -146,6 +152,7 @@
   --color-positive: #3dcf9f;
   --color-danger: #ff7b88;
   --color-warning: #f3b53f;
+  --color-gold: #f2c14e;
   --color-neutral: #6cb6ef;
   --color-group: #c08bff;
   --color-guide: #ff73ad;

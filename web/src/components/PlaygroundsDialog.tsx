@@ -1,12 +1,14 @@
 import { Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useAuth } from "../store/auth";
+import { useBoardAllowance } from "../store/billing";
 import { useCloud } from "../store/cloud";
 import { Modal } from "./Modal";
 
 export function PlaygroundsDialog({ onClose, onSignIn }: { onClose: () => void; onSignIn: () => void }) {
   const user = useAuth((s) => s.user);
   const { list, cloudId, refreshList, openPlayground, remove } = useCloud();
+  const allowance = useBoardAllowance(list.length);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -23,10 +25,10 @@ export function PlaygroundsDialog({ onClose, onSignIn }: { onClose: () => void; 
   };
 
   return (
-    <Modal title="Your Playgrounds" onClose={onClose} wide>
+    <Modal title="All Boards" aside={user && allowance && `${allowance.label} board${allowance.max === 1 || (allowance.max === null && list.length === 1) ? "" : "s"}`} onClose={onClose} wide>
       {!user && (
         <>
-          <p className="mb-3 text-sm text-ink-muted">Sign in to save playgrounds to your account and open them on any device.</p>
+          <p className="mb-3 text-sm text-ink-muted">Sign in to save boards to your account and open them on any device.</p>
           <button onClick={onSignIn} className="h-9 px-4 btn-primary">
             Sign In
           </button>

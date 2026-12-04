@@ -28,7 +28,7 @@ import { useBilling } from "../store/billing";
 import { useCloud } from "../store/cloud";
 import { usePlayground } from "../store/playground";
 import { useUi } from "../store/ui";
-import { RoleBadges, teamRole, nameLink } from "./RoleBadge";
+import { RoleBadges, RoleBadgesSlot, nameLink } from "./RoleBadge";
 import { tip } from "./Tooltip";
 
 const TYPE_LABELS = Object.fromEntries(PLAYGROUND_TYPES) as Record<string, string>;
@@ -250,11 +250,7 @@ export function BoardPanel({ onSignIn, onEdit }: { onSignIn: () => void; onEdit:
                 <a href={userGalleryUrl((info?.username ?? viewingOwner)!)} {...tip("Their boards in the Gallery")} className={`hover:text-ink ${nameLink}`}>
                   {info?.username ?? viewingOwner}
                 </a>
-                {teamRole(info?.username ?? viewingOwner) && (
-                  <span className="ml-1.5 inline-flex -translate-y-px align-middle">
-                    <RoleBadges username={info?.username ?? viewingOwner} />
-                  </span>
-                )}
+                <RoleBadgesSlot username={info?.username ?? viewingOwner} className="ml-1.5 inline-flex -translate-y-px align-middle" />
               </span>
             )}
           </h2>
@@ -383,7 +379,7 @@ function Engagement({
         </button>
       )}
       {!own && (
-        <button type="button" onClick={copy} aria-label="Create a Copy" {...tip(canCopy || !user ? "Create a Copy" : "Create a Copy (Pro)", { side: "bottom" })} className={`${btn} ml-auto`}>
+        <button type="button" onClick={copy} aria-label="Create a Copy" {...tip(canCopy || !user ? "Create a Copy" : "Create a Copy (Supporter Perk)", { side: "bottom" })} className={`${btn} ml-auto`}>
           <Copy size={20} strokeWidth={1.75} />
         </button>
       )}

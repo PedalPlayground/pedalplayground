@@ -1,3 +1,4 @@
+import { FOUNDING_NAME, PLAN_NAME } from "../lib/support";
 import { useEffect, useState } from "react";
 import { openBillingPortal } from "../lib/billing";
 import { usernameAvailable, usernameFromEmail, usernameProblem } from "../lib/profiles";
@@ -73,8 +74,14 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
 
   const switchTab = (t: Tab) => {
     setTab(t);
-    // An email typed on Sign In carries over, so fill the username from it too.
-    if (t === "create" && !usernameEdited) setUsername(usernameFromEmail(email));
+    // An email typed on Sign In carries over, so fill the username from it too. A username carries over as itself.
+    if (t === "create" && !usernameEdited) {
+      if (email.includes("@")) setUsername(usernameFromEmail(email));
+      else {
+        setUsername(email.trim());
+        setEmail("");
+      }
+    }
     setStep("form");
     setError(null);
     setMessage(null);
@@ -128,6 +135,8 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
 
   const title = user ? (changing ? "Change Password" : "Account") : tab === "create" ? "Create Account" : "Sign In";
   const emailOk = /.+@.+\..+/.test(email.trim());
+  /** Sign In takes an email or a username (no "@"). */
+  const loginOk = emailOk || (!!email.trim() && !email.includes("@"));
 
   return (
     <Modal
@@ -191,18 +200,20 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
           {message && <p className="mt-2 text-sm text-ink-muted">{message}</p>}
           {billingEnabled && entitlements && (
             <div className="mt-4 rounded-control bg-surface-hover p-3">
-              <div className="text-sm font-medium">{entitlements.plan === "pro" ? "Pro" : "Free Plan"}</div>
+              <div className="text-sm font-medium">{entitlements.plan === "pro" ? (entitlements.lifetime ? FOUNDING_NAME : PLAN_NAME) : "Free Plan"}</div>
               <div className="mt-0.5 text-xs text-ink-muted">
                 {entitlements.plan === "pro"
-                  ? entitlements.currentPeriodEnd
+                  ? entitlements.lifetime
+                    ? `${PLAN_NAME} for life. Thank you!`
+                    : entitlements.currentPeriodEnd
                     ? `${entitlements.cancelAtPeriodEnd ? "Ends" : "Renews"} ${new Date(entitlements.currentPeriodEnd).toLocaleDateString()}`
-                    : "Unlimited Playgrounds"
-                  : `${entitlements.playgroundCount} of ${entitlements.maxPlaygrounds ?? "unlimited"} playground${entitlements.maxPlaygrounds === 1 ? "" : "s"} used`}
+                    : "Unlimited boards"
+                  : `${entitlements.playgroundCount} of ${entitlements.maxPlaygrounds ?? "unlimited"} board${entitlements.maxPlaygrounds === 1 ? "" : "s"} used`}
               </div>
               {entitlements.plan === "pro" ? (
                 entitlements.status && (
                   <button onClick={() => void openBillingPortal().catch((e: Error) => setError(e.message))} className={`mt-2 ${linkButton}`}>
-                    Manage Subscription
+                    {entitlements.lifetime ? "Billing History" : "Manage Subscription"}
                   </button>
                 )
               ) : (
@@ -213,7 +224,7 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
                   }}
                   className={`mt-2 ${linkButton}`}
                 >
-                  Upgrade to Pro
+                  Become a {PLAN_NAME}
                 </button>
               )}
             </div>
@@ -231,14 +242,14 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
               }}
             >
               <label className={fieldLabel} htmlFor="acct-email">
-                Email
+                Email or Username
               </label>
               <input
                 id="acct-email"
-                type="email"
+                type="text"
                 autoFocus
-                name="email"
-                autoComplete="email"
+                name="username"
+                autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
@@ -254,7 +265,11 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => (emailOk ? void send() : setError("Enter your email first, and we'll send you a link to reset your password."))}
+                  onClick={() =>
+                    emailOk
+                      ? void send()
+                      : setError("Enter your account's email first, and we'll send you a link to reset your password.")
+                  }
                   className="text-xs text-brand hover:underline disabled:opacity-50"
                 >
                   Forgot Password
@@ -269,7 +284,7 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
                 onChange={(e) => setPassword(e.target.value)}
                 className={`${field} mb-4`}
               />
-              <button type="submit" disabled={!emailOk || !password || busy} className={primary}>
+              <button type="submit" disabled={!loginOk || !password || busy} className={primary}>
                 {busy ? "Signing In…" : "Sign In"}
               </button>
               <button type="button" onClick={() => switchTab("create")} className={secondary}>

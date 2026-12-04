@@ -12,19 +12,20 @@ export const SHOW_MODES = false;
 export const SHOW_CABLES = import.meta.env.DEV;
 
 /**
- * Pro is hidden for the launch: no Get Pro button, Pro badges, upgrade dialogs, plan details, or Pro step in the tour,
+ * The Supporter plan (called pro in code). Turned on 2026-11-30. Off hides it: no Become a Supporter button, plan badges, upgrade dialogs, plan details, or Pro step in the tour,
  * and nothing is gated in the app (avatar search and shared-board copies open to everyone). The billing code and
  * database stay in place, so turning this on brings it all back. Note the database still enforces the free playground
  * limit until `plan_limits` is changed.
  */
-export const SHOW_PRO = false;
+export const SHOW_PRO = true;
 export type Tool = "hand" | "select";
 export type Units = "in" | "mm";
 export type Theme = "system" | "light" | "dark";
 /** Which dark look to use when dark mode is on: the regular dark grays, or true black for OLED screens. */
 export type DarkStyle = "dark" | "oled";
 /** Why the upgrade dialog opened; changes its headline. */
-export type UpgradeReason = "menu" | "limit" | "save" | "avatar" | "copy";
+/** Why the upgrade dialog opened. "founding" opens it on the one-time Founding Supporter option. */
+export type UpgradeReason = "menu" | "limit" | "save" | "avatar" | "copy" | "founding";
 
 /** A shared playground open from a link: shown view-only until the viewer makes a copy. */
 export interface SharedView {
@@ -82,7 +83,7 @@ interface UiState {
   setUnits: (u: Units) => void;
   setTheme: (t: Theme) => void;
   openUpgrade: (reason: UpgradeReason) => void;
-  /** The New Playground dialog (name, type and genres) that opens before a signed-in user's fresh board. */
+  /** The New Board dialog (name, type and genres) that opens before a signed-in user's fresh board. */
   newPlaygroundOpen: boolean;
   setNewPlaygroundOpen: (open: boolean) => void;
   /** The Terms, Disclaimer and Privacy window. */

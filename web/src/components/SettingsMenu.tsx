@@ -7,7 +7,7 @@ import { usePlayground } from "../store/playground";
 import { BETA, FEEDBACK_URL } from "../lib/beta";
 import { SHOW_CABLES, useUi } from "../store/ui";
 import { tip } from "./Tooltip";
-import { CreditMenuItems } from "./MadeBy";
+import { CreditMenuItems } from "./SupportNudge";
 import { barIconButton } from "./toolbarStyles";
 
 /** Import/export of playground files is archived for now. Flip this to bring the menu items back. */
@@ -165,10 +165,10 @@ export function SettingsMenu({ className = "" }: { className?: string }) {
           <Dropdown.Item className={menuItem} onSelect={withTool("terms_privacy", "settings", () => useUi.getState().openLegal())}>
             Terms &amp; Privacy
           </Dropdown.Item>
-          {/* Small screens have no room for the credit line in the corner, so it lives here. */}
+          {/* Small screens have no room for the support nudge in the corner, so it lives here. */}
           <div className="md:hidden">
             <Dropdown.Separator className="my-1 h-px bg-line" />
-            <Dropdown.Label className="px-3 py-1.5 text-xs text-ink-muted">Made with love by @tehtrav</Dropdown.Label>
+            <Dropdown.Label className="px-3 py-1.5 text-xs text-ink-muted">Made by @tehtrav</Dropdown.Label>
             <CreditMenuItems />
           </div>
           {BETA && (

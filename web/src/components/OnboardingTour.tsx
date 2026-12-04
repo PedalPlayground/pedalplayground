@@ -1,3 +1,4 @@
+import { PLAN_NAME } from "../lib/support";
 import { track } from "../lib/analytics";
 import { X } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
@@ -57,8 +58,8 @@ function buildSteps(signedIn: boolean, cloudEnabled: boolean, pro: boolean, bill
     if (billing && !pro) {
       steps.push({
         hero: "pro",
-        title: "Go Pro",
-        body: "Pro gives you unlimited saved playgrounds, copies of anyone's shared boards, and any pedal as your avatar. It also keeps Pedal Playground running.",
+        title: `Become a ${PLAN_NAME}`,
+        body: "Pedal Playground is built by one person and runs on paid servers. Supporters help cover those costs, and get unlimited boards, copies of anyone's shared boards, and any pedal as their avatar.",
       });
     }
   }
@@ -285,7 +286,7 @@ export function OnboardingTour() {
         )}
         {step.hero === "pro" && (
           <div aria-hidden className="tour-hero-pro relative -mx-4 -mt-4 mb-4 flex h-24 items-center justify-center overflow-hidden">
-            <span className="pro-gradient-text px-2 py-1 text-[44px] font-bold leading-none tracking-[-0.03em]">Pro</span>
+            <span className="pro-gradient-text px-2 py-1 text-[44px] font-bold leading-none tracking-[-0.03em]">{PLAN_NAME}</span>
           </div>
         )}
         <button
@@ -320,7 +321,7 @@ export function OnboardingTour() {
                 }}
                 className="h-8 rounded-control px-3 text-sm text-brand outline-none hover:underline focus-visible:ring-2 focus-visible:ring-brand"
               >
-                See Pro
+                Learn More
               </button>
             ) : last ? (
               // The last card's choice: look around the Gallery, or start building.

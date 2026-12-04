@@ -1,5 +1,5 @@
 import { withTool } from "../lib/analytics";
-import { AlignHorizontalSpaceBetween, ArrowDownToLine, ArrowUpToLine, CopyPlus, Group, Info, Lock, MessageSquareWarning, LockOpen, Pencil, Replace, RotateCw, Trash2, Ungroup } from "lucide-react";
+import { AlignHorizontalSpaceBetween, ArrowDownToLine, ArrowUpToLine, CopyPlus, Group, Info, Lock, LockOpen, MessageSquareWarning, Pencil, Replace, RotateCw, ShoppingBag, Trash2, Ungroup } from "lucide-react";
 import type { ReactNode } from "react";
 import { isOneGroup, usePlayground } from "../store/playground";
 import { useUi } from "../store/ui";
@@ -7,6 +7,7 @@ import { tip } from "./Tooltip";
 import { itemName } from "../lib/itemName";
 import { openGearInfo, placedItemHref } from "../lib/gearLink";
 import { openSuggestFix } from "./SuggestGearDialog";
+import { buyLabel, openBuyLink, placedBuyLink } from "../lib/affiliate";
 import { barDivider, barIconActive, barIconButton, barIconIdle, barPanel, barSoftButton, barSoftDangerButton } from "./toolbarStyles";
 
 function Action({
@@ -49,6 +50,7 @@ export function ObjectMenu() {
   // Someone else's board is view-only.
   if (!s.selected.length || viewing) return null;
   const single = s.selected.length === 1 ? s.items.find((i) => i.id === s.selected[0]) : undefined;
+  const buy = placedBuyLink(single);
   const locked = s.items.filter((i) => s.selected.includes(i.id)).every((i) => i.locked);
   return (
     // On phones it sits at the bottom, in thumb reach just above the toolbar (hidden while the search panel is open).
@@ -125,6 +127,12 @@ export function ObjectMenu() {
       {placedItemHref(single) && (
         <Action label="Suggest a Fix…" onClick={withTool("suggest_fix", "object_menu", () => openSuggestFix(single))}>
           <MessageSquareWarning size={18} />
+        </Action>
+      )}
+      {/* Catalog gear, when Buy links are on: a store search in a new tab. */}
+      {single && buy && (
+        <Action label={buyLabel(buy)} onClick={() => openBuyLink(single, buy, "object_menu")}>
+          <ShoppingBag size={18} />
         </Action>
       )}
       {/* Phones: icon button. Tablet and desktop: icon and text, in a soft red version of the Replace style. */}

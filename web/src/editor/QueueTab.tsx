@@ -91,6 +91,9 @@ export function QueueTab({ manifest, publisher, setNotice }: { manifest: Manifes
   const [counts, setCounts] = useState<Record<Submission["status"], number> | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(idFromHash);
+  /** "All green": only open ones whose checks all passed. The checks run in the browser, so this filters what's loaded. */
+  const [greenOnly, setGreenOnly] = useState(false);
+  const [verdicts, setVerdicts] = useState<Record<string, Verdict>>({});
   const request = useRef(0);
 
   const load = async (page: number) => {
@@ -162,7 +165,10 @@ export function QueueTab({ manifest, publisher, setNotice }: { manifest: Manifes
     if (st === "open") return counts.pending + counts.needs_changes;
     return counts[st];
   };
-  const narrowed = filter.change || filter.kind || filter.text.trim();
+  const narrowed = filter.change || filter.kind || filter.text.trim() || greenOnly;
+  const shown = items && greenOnly ? items.filter((s) => verdicts[s.id] === "green") : items;
+  // Rows whose photos are still being checked, so "All green" can say it's still looking.
+  const checking = !!items && greenOnly && items.some((s) => (verdicts[s.id] ?? "pending") === "pending");
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-4">
       {/* Search, the status chips, then the filters and sort at the right, across the full width (like Gallery's bar). */}
@@ -234,16 +240,28 @@ export function QueueTab({ manifest, publisher, setNotice }: { manifest: Manifes
             ]}
             onChange={(v) => set({ kind: v === "any" ? null : v })}
           />
+          <LabeledSelect
+            label="Checks"
+            value={greenOnly ? "green" : "any"}
+            options={[
+              ["any", "Any"],
+              ["green", "All green"],
+            ]}
+            onChange={(v) => setGreenOnly(v === "green")}
+          />
           <LabeledSelect label="Sort by" value={filter.sort} options={SORTS} onChange={(v) => set({ sort: v })} />
         </div>
       </div>
 
       {error && <p className="text-[13px] text-danger">Couldn't load the queue: {error}</p>}
       {!items && !error && <p className="text-[13px] text-ink-muted">Loading…</p>}
-      {items && items.length === 0 && (
+      {shown && shown.length === 0 && checking && <p className="text-[13px] text-ink-muted">Checking photos…</p>}
+      {shown && shown.length === 0 && !checking && (
         <p className="text-[15px] text-ink-muted">
           {narrowed
-            ? "Nothing matches."
+            ? greenOnly && filter.status !== "open" && filter.status !== "pending" && filter.status !== "needs_changes"
+              ? "Nothing matches. Checks only run on open submissions."
+              : "Nothing matches."
             : filter.status === "open"
               ? "Nothing waiting. New submissions from players will appear here, oldest first."
               : "None yet."}
@@ -251,7 +269,10 @@ export function QueueTab({ manifest, publisher, setNotice }: { manifest: Manifes
             <button
               type="button"
               className="ml-3 text-[13px] font-semibold text-brand hover:underline"
-              onClick={() => set({ change: null, kind: null, text: "" })}
+              onClick={() => {
+                set({ change: null, kind: null, text: "" });
+                setGreenOnly(false);
+              }}
             >
               Clear filters
             </button>
@@ -259,8 +280,9 @@ export function QueueTab({ manifest, publisher, setNotice }: { manifest: Manifes
         </p>
       )}
 
+      {/* Every loaded row stays mounted (hidden when "All green" leaves it out), so its checks keep running and report back. */}
       {items && items.length > 0 && (
-        <div className="rounded-panel border border-line">
+        <div className={`rounded-panel border border-line ${shown?.length ? "" : "hidden"}`}>
           {/* Column names on wider screens; phones stack each row instead. */}
           <div
             className={`${rowGrid} sticky top-[6.5rem] z-10 hidden h-10 items-center rounded-t-panel border-b border-line bg-card px-3 text-xs font-semibold text-ink-muted md:grid`}
@@ -271,10 +293,16 @@ export function QueueTab({ manifest, publisher, setNotice }: { manifest: Manifes
             <span>Checks</span>
             <span className="text-right">Status</span>
           </div>
-          <ul className="grid divide-y divide-line">
+          {/* Hairlines between the rows that show (divide-y would count hidden ones). */}
+          <ul className="grid [&>li:not([hidden])~li:not([hidden])]:border-t [&>li]:border-line">
             {items.map((s) => (
-              <li key={s.id}>
-                <QueueRow submission={s} manifest={manifest} onOpen={() => openSubmission(s.id)} />
+              <li key={s.id} hidden={greenOnly && verdicts[s.id] !== "green"}>
+                <QueueRow
+                  submission={s}
+                  manifest={manifest}
+                  onOpen={() => openSubmission(s.id)}
+                  onVerdict={(v) => setVerdicts((all) => (all[s.id] === v ? all : { ...all, [s.id]: v }))}
+                />
               </li>
             ))}
           </ul>
@@ -293,7 +321,17 @@ export function QueueTab({ manifest, publisher, setNotice }: { manifest: Manifes
 const rowGrid = "md:grid-cols-[minmax(0,1fr)_minmax(0,11rem)_6rem_5.5rem_6rem] md:gap-4";
 
 /** One submission in the list: its photo, name, labels, who sent it and when, the photo checks as icons, and its status. */
-function QueueRow({ submission: s, manifest, onOpen }: { submission: Queued; manifest: Manifest | null; onOpen: () => void }) {
+function QueueRow({
+  submission: s,
+  manifest,
+  onOpen,
+  onVerdict,
+}: {
+  submission: Queued;
+  manifest: Manifest | null;
+  onOpen: () => void;
+  onVerdict: (v: Verdict) => void;
+}) {
   // A correction that keeps its photo shows the live one (faded), and has no photo to check.
   const current = !s.source_path && s.target_key ? canvasImageUrl(manifest, s.kind, s.target_key) : null;
   const open = isOpen(s.status);
@@ -303,6 +341,8 @@ function QueueRow({ submission: s, manifest, onOpen }: { submission: Queued; man
   const list = manifest ? (s.kind === "pedal" ? manifest.pedals : manifest.pedalboards) : null;
   const checks = useMemo(() => (open && list ? runChecks(fieldsFrom(s), stats, list, s.target_key ?? undefined) : []), [s, stats, list, open]);
   const photoPending = !!s.photo && !stats && !broken;
+  const verdict: Verdict = !open ? "not" : photoPending || !list ? "pending" : allGreen(checks) ? "green" : "not";
+  useEffect(() => onVerdict(verdict), [verdict]); // eslint-disable-line react-hooks/exhaustive-deps
   const date = new Date(s.created_at).toLocaleDateString();
   return (
     // A real link, so it can open in a new tab; a plain click opens it here as a history step.
@@ -404,6 +444,12 @@ const CHECK_ICONS: { id: CheckId; icon: LucideIcon; name: string; photo: boolean
   { id: "cutout", icon: Scissors, name: "Background cutout", photo: true },
   { id: "duplicate", icon: Copy, name: "Duplicates", photo: false },
 ];
+
+/** Where a row stands for the "All green" filter: every check icon green, at least one not, or still checking. */
+type Verdict = "green" | "not" | "pending";
+
+/** Every check icon shows green: all four ran and passed (so a correction keeping its photo, with nothing to check, isn't). */
+const allGreen = (checks: Check[]) => CHECK_ICONS.every(({ id }) => checks.find((c) => c.id === id)?.ok === true);
 
 /**
  * The automatic checks as a row of icons: green when it passed, amber when it needs a look, faint when it hasn't run

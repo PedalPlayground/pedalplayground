@@ -22,6 +22,20 @@ Defender Safe Links) can open links before the user does.
   skip it and stay signed in. Signed-in users can also use **Change Password** in the Account dialog.
 - Accounts made with an email link have no password; Forgot Password is how they add one.
 
+## Username sign-in
+
+- The Sign In form's first field takes an **email or a username**. Anything with an "@" signs in by email as
+  before (`signInWithPassword`).
+- Anything else goes to the `sign-in-username` edge function, because Supabase only signs in by email. It calls
+  `username_sign_in_lookup` (service role only) to find the account's email, signs in with it on the server,
+  and returns only the session, which the app applies with `setSession`. The email never reaches the browser.
+- An unknown username and a wrong password get the same answer. Attempts are capped at 10 per username and 30
+  per IP address in 15 minutes (`username_sign_in_attempts`), because Supabase's own sign-in limits only see
+  the edge function's address.
+- Forgot Password stays email-only.
+- Setup: apply `20261201140000_username_sign_in.sql`, then
+  `supabase functions deploy sign-in-username --no-verify-jwt --use-api`. It needs no new secrets.
+
 ## Supabase setup (production project)
 
 1. **Authentication → URL Configuration**
