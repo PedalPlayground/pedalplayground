@@ -46,7 +46,7 @@ interface PanelState {
   likes: number | null;
   /** Whether you've liked it. */
   liked: boolean;
-  /** Bumped when the board's settings change elsewhere (the Playground Settings dialog), so the panel reloads. */
+  /** Bumped when the board's settings change elsewhere (the Board Settings dialog), so the panel reloads. */
   version: number;
   refresh: () => void;
 }
@@ -90,7 +90,7 @@ export const useBoardPanel = create<PanelState>((set) => ({
 
 /**
  * The board the panel is about: a shared board being viewed, or your own board once it's shared.
- * Private boards have no panel; their settings are in the Playground Settings dialog.
+ * Private boards have no panel; their settings are in the Board Settings dialog.
  */
 function usePanelTarget(): { id: string | null; viewing: boolean } {
   const viewingId = useUi((u) => u.viewing?.id ?? null);
@@ -231,7 +231,7 @@ export function BoardActions({ onShare, onSignIn }: { onShare: () => void; onSig
 
 /**
  * How a shared or gallery board reads: a summary (owner, type, description, likes) and its comments.
- * The same view for your own shared board, plus an Edit button for the Playground Settings dialog.
+ * The same view for your own shared board, plus an Edit button for the Board Settings dialog.
  * A column left of the canvas on larger screens, a sheet on phones.
  */
 export function BoardPanel({ onSignIn, onEdit }: { onSignIn: () => void; onEdit: () => void }) {
@@ -354,8 +354,8 @@ export function BoardPanel({ onSignIn, onEdit }: { onSignIn: () => void; onEdit:
           <button
             type="button"
             onClick={onEdit}
-            aria-label="Playground Settings"
-            {...tip("Playground Settings", { side: "bottom" })}
+            aria-label="Board Settings"
+            {...tip("Board Settings", { side: "bottom" })}
             className="grid size-8 shrink-0 place-items-center rounded-control text-ink-muted outline-none hover:bg-surface-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
           >
             <Pencil size={15} />
@@ -554,7 +554,7 @@ function Social({
           <p className="mt-4 border-t border-line pt-4 text-[13px] text-ink-muted">
             Shared by link. Add it to the Public Gallery (
             <button type="button" onClick={onEdit} className="font-semibold text-brand">
-              Playground Settings
+              Board Settings
             </button>
             ) for likes and comments.
           </p>

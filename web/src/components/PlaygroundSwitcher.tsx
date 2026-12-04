@@ -141,7 +141,7 @@ function MenuContent({ onEdit, onSignIn, onPlaygrounds, onUpgrade, onCloseAutoFo
                     {/* Its own click: don't also open the playground. */}
                     <button
                       aria-label={`Settings for ${p.name}`}
-                      {...tip("Playground Settings")}
+                      {...tip("Board Settings")}
                       onClick={(e) => {
                         e.stopPropagation();
                         trackTool("playground_settings", "switcher");
@@ -168,7 +168,7 @@ function MenuContent({ onEdit, onSignIn, onPlaygrounds, onUpgrade, onCloseAutoFo
             <Dropdown.Separator className="my-1 h-px bg-line" />
             <Dropdown.Item className={item} onSelect={withTool("playground_settings", "switcher", () => onEdit())}>
               <Settings2 size={14} />
-              Playground Settings…
+              Board Settings…
             </Dropdown.Item>
           </>
         )}
@@ -178,13 +178,13 @@ function MenuContent({ onEdit, onSignIn, onPlaygrounds, onUpgrade, onCloseAutoFo
 }
 
 /**
- * The My Boards tab: your boards' menu (New Board, your boards, All Boards, Playground Settings), styled like
+ * The My Boards tab: your boards' menu (New Board, your boards, All Boards, Board Settings), styled like
  * the Explore and Updates tabs beside it. Pass `trigger` to open the same menu from another button (the board label's arrow).
  */
 export function BuildsMenu({ onEdit, onSignIn, onPlaygrounds, remote = false, trigger }: MenuProps & { remote?: boolean; trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
   /**
-   * The dialog to open once the menu has closed (Playground Settings, All Boards, Sign In or the Supporter upgrade). It opens only then: opened sooner, the menu's focus trap and
+   * The dialog to open once the menu has closed (Board Settings, All Boards, Sign In or the Supporter upgrade). It opens only then: opened sooner, the menu's focus trap and
    * focus return pull focus out of the dialog's name field. `null` means nothing to open.
    */
   const pending = useRef<{ open: () => void } | null>(null);
@@ -289,8 +289,8 @@ export function BoardLabel({
             <button
               type="button"
               onClick={withTool("playground_settings", "canvas", () => onEdit())}
-              aria-label={`${name}, Playground Settings`}
-              {...tip("Playground Settings", { side: "bottom" })}
+              aria-label={`${name}, Board Settings`}
+              {...tip("Board Settings", { side: "bottom" })}
               className="press group flex h-7 min-w-0 items-center gap-3 rounded-control pl-2.5 pr-2 text-sm/4 font-semibold tracking-[-0.01em] text-ink outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:h-10"
             >
               <span className="min-w-0 truncate">{name}</span>

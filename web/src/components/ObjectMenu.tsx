@@ -147,7 +147,9 @@ export function ObjectMenu() {
       <p className="max-w-full truncate px-2 pt-0.5 text-[13px] text-ink-muted">
         {single ? (
           <>
-            {itemName(single)} <span className="tabular-nums">{formatSize(single.width, single.height, units)}</span>
+            {itemName(single)}
+            <span aria-hidden className="px-1.5">•</span>
+            <span className="tabular-nums">{formatSize(single.width, single.height, units)}</span>
           </>
         ) : (
           `${s.selected.length} selected`

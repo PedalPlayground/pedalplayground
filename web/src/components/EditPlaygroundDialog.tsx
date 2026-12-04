@@ -138,7 +138,7 @@ export function EditPlaygroundDialog({ onClose, target }: { onClose: () => void;
   };
 
   return (
-    <Modal title="Playground Settings" onClose={onClose}>
+    <Modal title="Board Settings" onClose={onClose}>
       <label className={fieldLabel} htmlFor="pg-name">
         Name
       </label>

@@ -20,7 +20,7 @@ function ModeButton({ label, icon, on, onClick }: { label: string; icon: ReactNo
 
 /**
  * The board's modes along the bottom center: Arrange Board (placing gear) and Add Cables (Signal Flow), plus Board
- * Settings (Playground Settings). The mode that's on has its icon in the brand color.
+ * Settings (Board Settings). The mode that's on has its icon in the brand color.
  */
 export function ModeBar({ onSettings }: { onSettings: () => void }) {
   const cablesOpen = useUi((u) => u.cablesOpen);

@@ -41,7 +41,7 @@ gallery board reads. It shows a summary (owner, type, pedal count, description, 
 screens it's a column left of the canvas that stays open or closed as you left it (and opens by itself for someone
 else's gallery board); on phones it's a sheet.
 
-Board settings stay in the **Playground Settings** dialog (`EditPlaygroundDialog.tsx`): name, type, genres, description,
+Board settings stay in the **Board Settings** dialog (`EditPlaygroundDialog.tsx`): name, type, genres, description,
 share link, Show in Public Gallery, Allow Comments and Delete. Trav's call, 2026-11-02: for a while the dialog was
 merged into the panel, but keeping settings in the dialog and the panel read-only was clearer.
 
@@ -64,8 +64,8 @@ merged into the panel, but keeping settings in the dialog and the panel read-onl
 
 Plan: https://claude.ai/artifact/MsKYwJCNh9zf75mr7dScBK. Build and Gallery tabs sit next to the logo on both pages
 (`SiteTabs.tsx`). My Boards is the board hub: New Board, your boards (with the "2/4" count), All Boards and
-Playground Settings. Over the canvas, your board's name sits in a floating bar (`BoardLabel`): the name and pencil open
-Playground Settings, and the arrow after the divider opens the same My Boards menu. Across from it, top right on tablets and up, a
+Board Settings. Over the canvas, your board's name sits in a floating bar (`BoardLabel`): the name and pencil open
+Board Settings, and the arrow after the divider opens the same My Boards menu. Across from it, top right on tablets and up, a
 second bar (`BoardActions` in `BoardPanel.tsx`) has likes and comments once the board is in the gallery (comments open
 the board panel), then Share on your own board. Phones keep the comments button beside the board name. The canvas cog is Preferences, with a Help group. The header button beside the board name is a
 comments button with a count. Someone else's board shows a bar over the canvas with Create a Copy and Back to Gallery.
