@@ -14,7 +14,6 @@ import { usePlayground } from "../store/playground";
 import { Meta } from "./Meta";
 import { useUi } from "../store/ui";
 import { SupporterBadge, SupporterIcon } from "./SupporterBadge";
-import { PLAN_NAME } from "../lib/support";
 
 const item =
   "flex cursor-pointer select-none items-center gap-3 rounded-control px-2 py-1.5 text-sm outline-none data-[highlighted]:bg-surface-hover";
@@ -36,7 +35,7 @@ function edited(iso: string) {
 
 /**
  * The board hub: New Board, the user's boards as cards (open, settings) with the "2/4" count, All Boards and Playground
- * Settings. A free account with no room left also gets the Supporter upsell. Guests have New Board and Sign In to Save.
+ * Settings. A free account with no room left also gets a small "Get More" link to the Supporter upgrade. Guests have New Board and Sign In to Save.
  */
 function MenuContent({ onEdit, onSignIn, onPlaygrounds, onUpgrade, onCloseAutoFocus, remote }: ContentProps) {
   const user = useAuth((s) => s.user);
@@ -92,27 +91,25 @@ function MenuContent({ onEdit, onSignIn, onPlaygrounds, onUpgrade, onCloseAutoFo
           <Plus size={14} />
           New Board
         </Dropdown.Item>
-        {allowance?.full && (
-          <Dropdown.Item
-            onSelect={withTool("supporter_upsell", "switcher", onUpgrade)}
-            className="mt-1 flex cursor-pointer select-none items-start gap-2.5 rounded-control bg-brand/10 px-2.5 py-2 outline-none data-[highlighted]:bg-brand/15"
-          >
-            <span className="mt-0.5 text-brand">
-              <SupporterIcon size={14} />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-sm font-semibold">Become a {PLAN_NAME}</span>
-              <span className="block text-xs text-ink-muted">You've used all {allowance.max} free boards. {PLAN_NAME}s get unlimited boards.</span>
-            </span>
-          </Dropdown.Item>
-        )}
         <Dropdown.Separator className="my-1 h-px bg-line" />
         {cards.length > 0 && (
           <>
-            <Dropdown.Label className="flex justify-between px-2 pb-1.5 pt-1 text-xs text-ink-muted">
-              Your Boards
-              {allowance && <span className="tabular-nums">{allowance.label}</span>}
-            </Dropdown.Label>
+            <div className="flex items-center justify-between gap-2 px-2 pb-1.5 pt-1 text-xs text-ink-muted">
+              <Dropdown.Label>Your Boards</Dropdown.Label>
+              <span className="flex items-center gap-1.5">
+                {allowance && <span className="tabular-nums">{allowance.label}</span>}
+                {/* A free account with no room left: a quiet way to more boards. */}
+                {allowance?.full && (
+                  <Dropdown.Item
+                    onSelect={withTool("supporter_upsell", "switcher", onUpgrade)}
+                    className="-my-0.5 flex cursor-pointer select-none items-center gap-1 rounded-control px-1.5 py-0.5 font-medium text-brand outline-none data-[highlighted]:bg-brand/10"
+                  >
+                    Get More
+                    <SupporterIcon size={11} />
+                  </Dropdown.Item>
+                )}
+              </span>
+            </div>
             <div className="flex flex-col gap-1">
               {cards.map((p) => {
                 const current = p.id === cloudId;
