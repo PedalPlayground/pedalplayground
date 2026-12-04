@@ -331,13 +331,17 @@ export function App() {
             className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col items-center gap-2 max-sm:left-[max(0.75rem,env(safe-area-inset-left))] max-sm:right-[max(0.75rem,env(safe-area-inset-right))] max-sm:max-w-none max-sm:translate-x-0 sm:bottom-[calc(1rem+env(safe-area-inset-bottom))]">
             {!searchOpen && <ScaleKey className="self-start md:hidden" />}
             {/* The board's modes, at the bottom center: under Add Gear on larger screens, above the toolbar on smaller ones. */}
-            {SHOW_CABLES && !viewing && mode === "playground" && !wide && <ModeBar onSettings={() => editPlayground()} />}
+            {SHOW_CABLES && !viewing && mode === "playground" && !wide && <ModeBar />}
             {wide ? (
-              !viewing && !cablesOpen && <AddGearButton onClick={withTool("add_gear", "toolbar", () => setSearchOpen(replacing || editing ? true : !searchOpen))} />
+              // Add Gear leads the mode bar when it's showing; otherwise it stands on its own.
+              SHOW_CABLES && !viewing && mode === "playground" ? (
+                <ModeBar onAddGear={withTool("add_gear", "toolbar", () => setSearchOpen(replacing || editing ? true : !searchOpen))} />
+              ) : (
+                !viewing && !cablesOpen && <AddGearButton onClick={withTool("add_gear", "toolbar", () => setSearchOpen(replacing || editing ? true : !searchOpen))} />
+              )
             ) : (
               <Toolbar viewOnly={viewing} onPlace={() => setSearchOpen(replacing || editing ? true : !searchOpen)} onShare={() => setDialog("share")} />
             )}
-            {SHOW_CABLES && !viewing && mode === "playground" && wide && <ModeBar onSettings={() => editPlayground()} />}
           </div>
           )}
 
