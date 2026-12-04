@@ -6,7 +6,7 @@ import { trackPage } from "./lib/analytics";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { AccountDialog } from "./components/AccountDialog";
 import { SetPasswordDialog } from "./components/SetPasswordForm";
-import { BoardInfoButton, BoardPanel, useBoardPanel } from "./components/BoardPanel";
+import { BoardActions, BoardInfoButton, BoardPanel, useBoardPanel } from "./components/BoardPanel";
 import { Canvas } from "./components/Canvas";
 import { BillingReturn } from "./components/BillingReturn";
 import { ConfirmSignIn } from "./components/ConfirmSignIn";
@@ -282,7 +282,9 @@ export function App() {
           </div>
           {openingShared && <p className="absolute inset-0 grid place-items-center text-sm text-ink-muted">Opening board…</p>}
           {!covered && (
-            <BoardLabel onEdit={editPlayground} onSignIn={() => setDialog("account")} onPlaygrounds={() => setDialog("playgrounds")} comments={<BoardInfoButton />} />
+            <BoardLabel onEdit={editPlayground} onSignIn={() => setDialog("account")} onPlaygrounds={() => setDialog("playgrounds")} comments={<BoardInfoButton />}
+              actions={<BoardActions onShare={() => setDialog("share")} onSignIn={() => setDialog("account")} />}
+            />
           )}
           {/* The other modes cover the canvas; the canvas stays mounted so the view is kept for coming back. */}
           {mode === "list" ? (

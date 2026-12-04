@@ -235,11 +235,14 @@ export function BuildsMenu({ onEdit, onSignIn, onPlaygrounds, remote = false, tr
  */
 export function BoardLabel({
   comments,
+  actions,
   onEdit,
   onSignIn,
   onPlaygrounds,
 }: {
   comments?: ReactNode;
+  /** The top-right bar (likes, comments, Share), on tablets and up. */
+  actions?: ReactNode;
   onEdit: (target?: PlaygroundSummary) => void;
   onSignIn: () => void;
   onPlaygrounds: () => void;
@@ -296,7 +299,8 @@ export function BoardLabel({
           ) : (
             <span className="min-w-0 truncate px-2.5 text-sm/4 font-semibold tracking-[-0.01em] text-ink">{name}</span>
           )}
-          {comments}
+          {/* Tablets and up have comments in the top-right bar instead. */}
+          <span className="contents sm:hidden">{comments}</span>
           <span className={barDivider} />
           <BuildsMenu
             onEdit={onEdit}
@@ -310,6 +314,7 @@ export function BoardLabel({
           />
         </div>
       )}
+      {actions && <div className="pointer-events-auto ml-auto shrink-0 pl-3 max-sm:hidden">{actions}</div>}
     </div>
   );
 }
