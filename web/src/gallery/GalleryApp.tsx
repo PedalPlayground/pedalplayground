@@ -392,7 +392,7 @@ export function GalleryApp() {
           <p className="mx-auto mt-12 max-w-sm text-center text-sm text-ink-muted">
             {filtering
               ? "No boards match. Try another search or type."
-              : "No boards yet. To share yours, turn on Show in Public Gallery in its Playground Settings."}
+              : "No boards yet. To share yours, turn on Show in Public Gallery in its Board Settings."}
           </p>
         )}
       </main>
