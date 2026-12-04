@@ -1,38 +1,18 @@
 import { withTool } from "../lib/analytics";
 import {
   Cable,
-  Info,
-  ShoppingBag,
-  MessageSquareWarning,
-  AlignHorizontalSpaceBetween,
-  ArrowDownToLine,
-  ArrowUpToLine,
   ChevronsLeft,
-  CopyPlus,
   ChevronsRight,
   Fullscreen,
-  Group,
-  Lock,
-  LockOpen,
-  Pencil,
   Plus,
   Redo2,
-  Replace,
-  RotateCw,
   SquareArrowOutUpRight,
-  Ruler,
-  Trash2,
   Undo2,
-  Ungroup,
   ZoomIn,
   ZoomOut,
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
-import { itemName } from "../lib/itemName";
-import { openGearInfo, placedItemHref } from "../lib/gearLink";
-import { openSuggestFix } from "./SuggestGearDialog";
-import { buyLabel, openBuyLink, placedBuyLink } from "../lib/affiliate";
-import { isOneGroup, usePlayground } from "../store/playground";
+import { usePlayground } from "../store/playground";
 import { SHOW_CABLES, useUi } from "../store/ui";
 import { tip } from "./Tooltip";
 import { barPanel } from "./toolbarStyles";
@@ -153,68 +133,6 @@ function Shell({
       </div>
       {children}
     </div>
-  );
-}
-
-/** Left side: what you can do with the selected gear. Slides clear of the gear panel when that's open. */
-export function ObjectStack() {
-  const s = usePlayground();
-  const setReplacing = useUi((u) => u.setReplacing);
-  const setEditing = useUi((u) => u.setEditing);
-  const [collapsed, toggle] = useCollapsed("left");
-  const spacing = useUi((u) => u.spacingOpen);
-  const setSpacing = useUi((u) => u.setSpacingOpen);
-  const viewing = useUi((u) => !!u.viewing);
-  // Someone else's board is view-only: no editing tools even if something ends up selected.
-  if (!s.selected.length || viewing) return null;
-  const single = s.selected.length === 1 ? s.items.find((i) => i.id === s.selected[0]) : undefined;
-  const buy = placedBuyLink(single);
-  const picked = s.items.filter((i) => s.selected.includes(i.id));
-  const locked = picked.every((i) => i.locked);
-  const grouped = isOneGroup(picked);
-  const row = { collapsed, side: "right" as const };
-  return (
-    <Shell
-      edge="left"
-      dataTour="object-menu"
-      title={single ? itemName(single) : `${s.selected.length} selected`}
-      collapsed={collapsed}
-      onToggle={toggle}
-      className="left-4"
-      style={s.coverLeft ? { left: s.coverLeft + 16 } : undefined}
-    >
-      <Row {...row} icon={locked ? <Lock size={16} /> : <LockOpen size={16} />} label={locked ? "Unlock" : "Lock in Place"} shortcut="L" onClick={withTool(locked ? "unlock" : "lock", "side_menu", s.toggleLockSelected)} pressed={locked} />
-      <Row {...row} icon={<RotateCw size={16} />} label="Rotate 90°" shortcut="R" onClick={withTool("rotate", "side_menu", s.rotateSelected)} />
-      <Row {...row} icon={<CopyPlus size={16} />} label="Duplicate" shortcut="⌘D" onClick={withTool("duplicate", "side_menu", s.duplicateSelected)} />
-      {s.selected.length >= 2 && (
-        <Row
-          {...row}
-          icon={grouped ? <Ungroup size={16} /> : <Group size={16} />}
-          label={grouped ? "Ungroup" : "Group"}
-          shortcut="G"
-          onClick={withTool(grouped ? "ungroup" : "group", "side_menu", s.toggleGroupSelected)}
-          pressed={grouped}
-        />
-      )}
-      {s.selected.length >= 3 && <Row {...row} icon={<AlignHorizontalSpaceBetween size={16} />} label="Space Evenly" onClick={withTool("space_evenly", "side_menu", s.distributeHorizontally)} />}
-      {s.selected.length >= 2 && (
-        <>
-          <Row {...row} icon={<Ruler size={16} />} label="Space Between…" onClick={withTool("space_between", "side_menu", () => setSpacing(!spacing))} pressed={spacing} />
-        </>
-      )}
-      <Divider />
-      <Row {...row} icon={<ArrowUpToLine size={16} />} label="Move Forward" shortcut="]" onClick={withTool("move_forward", "side_menu", s.bringForward)} />
-      <Row {...row} icon={<ArrowDownToLine size={16} />} label="Move Back" shortcut="[" onClick={withTool("move_back", "side_menu", s.sendBackward)} />
-      <Divider />
-      {single?.custom && (
-        <Row {...row} icon={<Pencil size={15} />} label={single.kind === "pedalboard" ? "Edit Board" : "Edit"} onClick={withTool("edit", "side_menu", () => setEditing(true))} />
-      )}
-      {single && !single.custom && <Row {...row} icon={<Replace size={15} />} label="Replace" onClick={withTool("replace", "side_menu", () => setReplacing(true))} />}
-      {placedItemHref(single) && <Row {...row} icon={<Info size={16} />} label="Info" onClick={withTool("gear_info", "side_menu", () => openGearInfo(single))} />}
-      {placedItemHref(single) && <Row {...row} icon={<MessageSquareWarning size={16} />} label="Suggest a Fix…" onClick={withTool("suggest_fix", "side_menu", () => openSuggestFix(single))} />}
-      {single && buy && <Row {...row} icon={<ShoppingBag size={16} />} label={buyLabel(buy)} onClick={() => openBuyLink(single, buy, "side_menu")} />}
-      <Row {...row} icon={<Trash2 size={16} />} label="Remove" shortcut="Del" onClick={withTool("remove", "side_menu", s.deleteSelected)} danger />
-    </Shell>
   );
 }
 

@@ -50,7 +50,7 @@ import { ShareDialog } from "./components/ShareDialog";
 import { SpaceBetweenPanel } from "./components/SpaceBetweenPanel";
 import { CableMiniMenu, CablePanel } from "./components/Cables";
 import { ModeBar } from "./components/ModeBar";
-import { AddGearButton, CanvasStack, ObjectStack, WIDE_QUERY } from "./components/SideStacks";
+import { AddGearButton, CanvasStack, WIDE_QUERY } from "./components/SideStacks";
 import { Toolbar } from "./components/Toolbar";
 import { PHONE_QUERY, useMediaQuery } from "./lib/viewport";
 import { UpgradeDialog } from "./components/UpgradeDialog";
@@ -303,15 +303,9 @@ export function App() {
               <SupportNudge from="canvas" className="absolute z-10 bottom-[calc(1rem+env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))]" />
               {/* Paired with the Settings cog in the lower-right corner. */}
               <ScaleKey end className="absolute bottom-[calc(1rem+5px+env(safe-area-inset-bottom))] right-[calc(max(1rem,env(safe-area-inset-right))+40px)] z-10 max-md:hidden" />
-              {wide ? (
-                <>
-                  {!cablesOpen && <ObjectStack />}
-                  <CanvasStack viewOnly={viewing} onShare={() => setDialog("share")} />
-                </>
-              ) : (
-                // Tablets keep the full bar; phones (and larger screens) use the little menu under the selection.
-                !phoneSized && !cablesOpen && <ObjectMenu />
-              )}
+              {wide && <CanvasStack viewOnly={viewing} onShare={() => setDialog("share")} />}
+              {/* Tablets and up: the selection's menu at the top center. Phones use the little menu under the selection. */}
+              {!phoneSized && !cablesOpen && <ObjectMenu />}
               {!cablesOpen && <SelectionMiniMenu />}
               {/* A picked cable's menu, on the board and in Signal Flow. */}
               <CableMiniMenu />
@@ -328,7 +322,7 @@ export function App() {
           </div>
 
           {/* Action confirmations pop up at the top center. On tablets they drop below the selection bar when it's showing. */}
-          <ActionToast className={`absolute left-1/2 -translate-x-1/2 [--enter-y:-8px] ${cablesOpen ? "top-[11rem] sm:top-[10rem]" : hasSelection && !wide ? "top-3 sm:top-16" : "top-3"}`} />
+          <ActionToast className={`absolute left-1/2 -translate-x-1/2 [--enter-y:-8px] ${cablesOpen ? "top-[11rem] sm:top-[10rem]" : hasSelection ? "top-3 sm:top-[10rem] xl:top-[6.75rem]" : "top-3"}`} />
 
 
           {!covered && (
