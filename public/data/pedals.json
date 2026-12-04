@@ -6046,6 +6046,16 @@
 		"Width": 2.875,
 		"Height": 5.125,
 		"Image": "boss-ad2.png"
+	},	
+	{
+		"Brand": "BOSS",
+		"Name": "AD-10 Acoustic Preamp",
+		"Width": 8.54,
+		"Height": 6.34,
+		"Image": "boss-ad10.png",
+		"Current": 300,
+		"Voltage": "9V DC",
+		"Type": "Amp / Preamp"
 	},
 	{
 		"Brand": "BOSS",
