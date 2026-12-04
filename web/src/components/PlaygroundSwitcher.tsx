@@ -2,7 +2,7 @@ import { trackTool, withTool } from "../lib/analytics";
 import * as Dropdown from "@radix-ui/react-dropdown-menu";
 import { useRef, useState, type ReactNode } from "react";
 import { tip } from "./Tooltip";
-import { Copy, LayoutList, Pencil, Plus, LogIn, Settings2 } from "lucide-react";
+import { ChevronDown, Copy, LayoutList, Pencil, Plus, LogIn, Settings2 } from "lucide-react";
 import { PedalboardIcon, tabClass, tabIcon, tabLabel } from "./SiteTabs";
 import type { PlaygroundSummary } from "../lib/cloud";
 import { handoffHref, type Handoff } from "../lib/handoff";
@@ -14,6 +14,7 @@ import { usePlayground } from "../store/playground";
 import { Meta } from "./Meta";
 import { useUi } from "../store/ui";
 import { SupporterBadge, SupporterIcon } from "./SupporterBadge";
+import { barDivider, barIconButton, barIconIdle, barPanel } from "./toolbarStyles";
 import { PLAN_NAME } from "../lib/support";
 
 const item =
@@ -177,9 +178,9 @@ function MenuContent({ onEdit, onSignIn, onPlaygrounds, onUpgrade, onCloseAutoFo
 
 /**
  * The My Boards tab: your boards' menu (New Board, your boards, All Boards, Playground Settings), styled like
- * the Explore and Updates tabs beside it.
+ * the Explore and Updates tabs beside it. Pass `trigger` to open the same menu from another button (the board label's arrow).
  */
-export function BuildsMenu({ onEdit, onSignIn, onPlaygrounds, remote = false }: MenuProps & { remote?: boolean }) {
+export function BuildsMenu({ onEdit, onSignIn, onPlaygrounds, remote = false, trigger }: MenuProps & { remote?: boolean; trigger?: ReactNode }) {
   const [open, setOpen] = useState(false);
   /**
    * The dialog to open once the menu has closed (Playground Settings, All Boards, Sign In or the Supporter upgrade). It opens only then: opened sooner, the menu's focus trap and
@@ -188,10 +189,14 @@ export function BuildsMenu({ onEdit, onSignIn, onPlaygrounds, remote = false }: 
   const pending = useRef<{ open: () => void } | null>(null);
   return (
     <Dropdown.Root open={open} onOpenChange={setOpen}>
-      <Dropdown.Trigger data-tour="playgrounds" aria-label="My Boards" className={tabClass(false)}>
-        <PedalboardIcon {...tabIcon} className="text-ink-muted" />
-        <span className={tabLabel}>My Boards</span>
-      </Dropdown.Trigger>
+      {trigger ? (
+        <Dropdown.Trigger asChild>{trigger}</Dropdown.Trigger>
+      ) : (
+        <Dropdown.Trigger data-tour="playgrounds" aria-label="My Boards" className={tabClass(false)}>
+          <PedalboardIcon {...tabIcon} className="text-ink-muted" />
+          <span className={tabLabel}>My Boards</span>
+        </Dropdown.Trigger>
+      )}
       <MenuContent
         remote={remote}
         onEdit={(target) => {
@@ -222,14 +227,22 @@ export function BuildsMenu({ onEdit, onSignIn, onPlaygrounds, remote = false }: 
   );
 }
 
-const labelButton =
-  "press grid size-7 shrink-0 place-items-center rounded-control text-ink-muted outline-none hover:bg-soft hover:text-ink focus-visible:ring-2 focus-visible:ring-brand";
-
 /**
- * Over the canvas's top-left corner: the open board's name, with comments once it's shared and a pencil for Playground
- * Settings. Someone else's board: Create a Copy (and on phones, where the side panel is a sheet, its name and comments).
+ * Over the canvas's top-left corner. Your board: a floating bar with its name and a pencil (both open Playground
+ * Settings), comments once it's shared, and an arrow that opens My Boards. Someone else's board: Create a Copy (and on
+ * phones, where the side panel is a sheet, its name and comments).
  */
-export function BoardLabel({ comments, onEdit, onSignIn }: { comments?: ReactNode; onEdit: () => void; onSignIn: () => void }) {
+export function BoardLabel({
+  comments,
+  onEdit,
+  onSignIn,
+  onPlaygrounds,
+}: {
+  comments?: ReactNode;
+  onEdit: (target?: PlaygroundSummary) => void;
+  onSignIn: () => void;
+  onPlaygrounds: () => void;
+}) {
   const viewing = useUi((u) => u.viewing);
   // A link is still loading: show nothing rather than your own board's name.
   const opening = useUi((u) => u.openingShared);
@@ -238,28 +251,45 @@ export function BoardLabel({ comments, onEdit, onSignIn }: { comments?: ReactNod
   if (opening) return null;
   return (
     <div className="pointer-events-none absolute left-[max(1.1875rem,env(safe-area-inset-left))] right-[max(1rem,env(safe-area-inset-right))] top-[22px] z-20 flex max-sm:left-[max(0.75rem,env(safe-area-inset-left))] max-sm:top-3">
-      <div className="pointer-events-auto flex min-w-0 items-center gap-1 text-sm/4 font-semibold tracking-[-0.01em] text-ink">
-        {viewing ? (
-          <>
-            <span className="min-w-0 truncate sm:hidden">
-              {viewing.name}
-              {viewing.ownerName && <span className="font-normal text-ink-muted"> by {viewing.ownerName}</span>}
-            </span>
-            <CopyButton onSignIn={onSignIn} />
-            {comments}
-          </>
-        ) : (
-          <>
-            <span className="min-w-0 truncate">{name}</span>
-            {user && (
-              <button type="button" onClick={withTool("playground_settings", "canvas", onEdit)} aria-label="Playground Settings" {...tip("Playground Settings", { side: "bottom" })} className={labelButton}>
-                <Pencil size={14} strokeWidth={2} />
+      {viewing ? (
+        <div className="pointer-events-auto flex min-w-0 items-center gap-1 text-sm/4 font-semibold tracking-[-0.01em] text-ink">
+          <span className="min-w-0 truncate sm:hidden">
+            {viewing.name}
+            {viewing.ownerName && <span className="font-normal text-ink-muted"> by {viewing.ownerName}</span>}
+          </span>
+          <CopyButton onSignIn={onSignIn} />
+          {comments}
+        </div>
+      ) : (
+        <div className={`pointer-events-auto flex min-w-0 items-center gap-0.5 ${barPanel}`}>
+          {user ? (
+            <button
+              type="button"
+              onClick={withTool("playground_settings", "canvas", () => onEdit())}
+              aria-label={`${name}, Playground Settings`}
+              {...tip("Playground Settings", { side: "bottom" })}
+              className="press group flex h-7 min-w-0 items-center gap-3 rounded-control pl-2.5 pr-2 text-sm/4 font-semibold tracking-[-0.01em] text-ink outline-none hover:bg-surface-hover focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:h-10"
+            >
+              <span className="min-w-0 truncate">{name}</span>
+              <Pencil size={14} strokeWidth={2} className="shrink-0 text-icon-solo group-hover:text-ink" />
+            </button>
+          ) : (
+            <span className="min-w-0 truncate px-2.5 text-sm/4 font-semibold tracking-[-0.01em] text-ink">{name}</span>
+          )}
+          {comments}
+          <span className={barDivider} />
+          <BuildsMenu
+            onEdit={onEdit}
+            onSignIn={onSignIn}
+            onPlaygrounds={onPlaygrounds}
+            trigger={
+              <button type="button" aria-label="My Boards" {...tip("My Boards", { side: "bottom" })} className={`${barIconButton} ${barIconIdle} shrink-0`}>
+                <ChevronDown size={16} />
               </button>
-            )}
-            {comments}
-          </>
-        )}
-      </div>
+            }
+          />
+        </div>
+      )}
     </div>
   );
 }
