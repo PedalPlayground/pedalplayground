@@ -35,7 +35,7 @@ export function NewPlaygroundDialog() {
   };
 
   return (
-    <Modal title="New Playground" onClose={close}>
+    <Modal title="New Board" onClose={close}>
       <label className={fieldLabel} htmlFor="new-pg-name">
         Name
       </label>

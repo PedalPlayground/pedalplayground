@@ -62,7 +62,7 @@ dialog. Supporters see none of them. Each link adds `?from=` so analytics can te
 | Downgrade or lapse | Existing playgrounds are never removed or locked; only *creating new* ones is blocked |
 | `past_due` keeps Pro while Stripe retries payment | `user_plan()` and `ACTIVE_STATUSES` in `_shared/clients.ts` (keep the two in sync) |
 | 3 day grace after the paid period ends | `user_plan()` (covers a late renewal webhook) |
-| When a free user hits the limit | "New playground" opens the upgrade dialog; a save that would create one shows "Not saved to your account · Upgrade" and the board stays on this device |
+| When a free user hits the limit | "New Board" opens the upgrade dialog, and the My Boards menu shows a Supporter upsell under it; a save that would create one shows "Not saved to your account · Upgrade" and the board stays on this device |
 
 ## One-time setup
 

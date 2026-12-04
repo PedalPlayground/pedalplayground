@@ -47,3 +47,17 @@ export const useBilling = create<BillingState>((set, get) => ({
 
   clear: () => set({ entitlements: null }),
 }));
+
+/**
+ * Saved boards against the plan, for the My Boards menu and the All Boards dialog: "2/4" on the free plan, just "7" for
+ * Supporters (no limit). `full` is a free account with no room for another board. Null while the plan hasn't loaded, or
+ * when billing is off.
+ */
+export function useBoardAllowance(count: number): { label: string; full: boolean; max: number | null } | null {
+  const enabled = useBilling((b) => b.billingEnabled);
+  const plan = useBilling((b) => b.entitlements?.plan);
+  const max = useBilling((b) => b.entitlements?.maxPlaygrounds);
+  if (!enabled || !plan || max === undefined) return null;
+  if (plan === "pro" || max === null) return { label: `${count}`, full: false, max: null };
+  return { label: `${count}/${max}`, full: count >= max, max };
+}

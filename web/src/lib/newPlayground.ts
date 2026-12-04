@@ -9,7 +9,7 @@ import { useUi } from "../store/ui";
 /**
  * Starts a fresh playground, unless the signed-in user's plan has no room for another one,
  * in which case the upgrade dialog opens (it offers an unsaved canvas as the alternative).
- * Signed in, the New Playground dialog comes first to name and categorize it. Guests just get a fresh canvas,
+ * Signed in, the New Board dialog comes first to name and categorize it. Guests just get a fresh canvas,
  * since their board stays "Untitled Playground" until they sign in.
  */
 export function requestNewPlayground() {
