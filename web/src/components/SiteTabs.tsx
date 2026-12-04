@@ -6,7 +6,7 @@ import { Brand } from "./Logo";
 import { SupporterMark } from "./SupporterBadge";
 
 /**
- * My Playgrounds: a solid rounded board with two rails cut out (a mask, so the header shows through), drawn on Lucide's
+ * My Boards: a solid rounded board with two rails cut out (a mask, so the header shows through), drawn on Lucide's
  * 24px grid to sit with the other solid header icons.
  */
 export function PedalboardIcon({ className, size = 24 }: LucideProps) {

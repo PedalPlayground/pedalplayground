@@ -45,7 +45,7 @@ interface Meta {
   isPublic: boolean;
   /** Set when the canvas was opened from a shared link; the first save records the fork. */
   forkedFromId: string | null;
-  /** Type and genres picked in the New Playground dialog, stored with the playground when its first save creates it. */
+  /** Type and genres picked in the New Board dialog, stored with the playground when its first save creates it. */
   pendingDetails: PlaygroundDetails | null;
 }
 
@@ -67,7 +67,7 @@ interface CloudState extends Meta {
   refreshList: () => Promise<void>;
   saveNow: () => Promise<void>;
   openPlayground: (id: string) => Promise<void>;
-  /** Starts a fresh playground, optionally named and described from the New Playground dialog. */
+  /** Starts a fresh playground, optionally named and described from the New Board dialog. */
   newPlayground: (start?: { name: string; details: PlaygroundDetails }) => void;
   /** Renames the open playground, or another saved one when `id` is given. Returns an error message or null. */
   rename: (name: string, id?: string) => Promise<string | null>;
@@ -570,7 +570,7 @@ function settleGuestBoard() {
   }
 }
 
-/** A board picked in another page's My Playgrounds menu: it opens in place of "pick up where they left off". */
+/** A board picked in another page's My Boards menu: it opens in place of "pick up where they left off". */
 let handoffOpen: string | null = null;
 export function openAfterSignIn(id: string) {
   handoffOpen = id;

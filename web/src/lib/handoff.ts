@@ -1,5 +1,5 @@
 /**
- * The My Playgrounds menu works on other pages (the gallery) by sending you to the playground with what you picked in
+ * The My Boards menu works on other pages (the gallery) by sending you to the playground with what you picked in
  * the URL hash. The playground reads it once on load and clears it.
  */
 export type Handoff =
