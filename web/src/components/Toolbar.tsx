@@ -3,6 +3,7 @@ import { Fullscreen, Cable, Hand, MousePointer2, Plus, Redo2, SquareArrowOutUpRi
 import type { ReactNode } from "react";
 import { PHONE_QUERY, useMediaQuery } from "../lib/viewport";
 import { usePlayground } from "../store/playground";
+import { openCables } from "../store/billing";
 import { SHOW_CABLES, useUi } from "../store/ui";
 import { SettingsMenu } from "./SettingsMenu";
 import { tip } from "./Tooltip";
@@ -133,7 +134,7 @@ export function Toolbar({ onPlace: place, onShare: share, viewOnly = false }: { 
       )}
       {SHOW_CABLES && !viewOnly && (
         <>
-          <IconButton label="Signal Flow" active={cablesOpen} onClick={withTool("cables", "toolbar", () => setCablesOpen(!cablesOpen))}>
+          <IconButton label="Signal Flow" active={cablesOpen} onClick={withTool("cables", "toolbar", () => (cablesOpen ? setCablesOpen(false) : openCables()))}>
             <Cable size={18} />
           </IconButton>
           {divider}

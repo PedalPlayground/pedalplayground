@@ -27,6 +27,7 @@ import { itemBounds, PX_PER_INCH } from "../lib/geometry";
 import type { Plug, PlugEnd } from "../lib/plugs";
 import type { Item } from "../lib/types";
 import { usePlayground } from "../store/playground";
+import { openCables } from "../store/billing";
 import { SHOW_CABLES, useUi } from "../store/ui";
 import { withTool } from "../lib/analytics";
 import { barDivider, barGhostButton, barGhostDangerButton, barIconIdle, barPanel, barPrimaryButton } from "./toolbarStyles";
@@ -125,7 +126,7 @@ function editChosen() {
   const pick = useCablePick.getState();
   const c = pick.chosen;
   if (!c) return;
-  useUi.getState().setCablesOpen(true);
+  if (!openCables()) return;
   const cable = chosenCable(usePlayground.getState().items, c)?.id ?? null;
   pick.set({ chosen: null, cable, at: cable ? c.at : null, plug: null });
 }
@@ -268,7 +269,7 @@ function pressCable(e: React.PointerEvent<Element>, c: RoutedCable, k?: number) 
 export function CableLayer({ items }: { items: Item[] }) {
   const open = useUi((u) => u.cablesOpen);
   // Outside the tool, cables can be picked on the board too (not while editing plugs or just viewing).
-  const pickable = useUi((u) => SHOW_CABLES && !u.cablesOpen && !u.viewing);
+  const pickable = useUi((u) => SHOW_CABLES && !u.cablesOpen && !u.plugEditing && !u.viewing);
   const routes = routesFor(items);
   const toolPick = useCablePick((p) => p.cable);
   const chosen = useCablePick((p) => p.chosen);

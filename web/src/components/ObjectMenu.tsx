@@ -1,5 +1,5 @@
 import { withTool } from "../lib/analytics";
-import { AlignHorizontalSpaceBetween, ArrowDownToLine, ArrowUpToLine, CopyPlus, Group, Info, Lock, LockOpen, MessageSquareWarning, Pencil, Replace, RotateCw, Ruler, ShoppingBag, Trash2, Ungroup } from "lucide-react";
+import { AlignHorizontalSpaceBetween, ArrowDownToLine, ArrowUpToLine, CopyPlus, Group, Info, Lock, LockOpen, MessageSquareWarning, Pencil, Plug, Replace, RotateCw, Ruler, ShoppingBag, Trash2, Ungroup } from "lucide-react";
 import type { ReactNode } from "react";
 import { isOneGroup, usePlayground } from "../store/playground";
 import { useUi } from "../store/ui";
@@ -127,6 +127,12 @@ export function ObjectMenu() {
       single && !single.custom && (
         <Action key="replace" label="Replace" onClick={withTool("replace", "object_menu", () => setReplacing(true))}>
           <Replace size={17} />
+        </Action>
+      ),
+      // Plugs are free for everyone; cables between them are the Supporter perk (Add Cables).
+      single?.kind === "pedal" && (
+        <Action key="plugs" label="Plugs" shortcut="P" onClick={withTool("plugs", "object_menu", () => useUi.getState().setPlugEditing(single.id))}>
+          <Plug size={17} />
         </Action>
       ),
       <Action key="remove" label="Remove" shortcut="Delete" onClick={withTool("remove", "object_menu", s.deleteSelected)} danger>
