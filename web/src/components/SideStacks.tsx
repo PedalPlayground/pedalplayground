@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { usePlayground } from "../store/playground";
+import { openCables } from "../store/billing";
 import { SHOW_CABLES, useUi } from "../store/ui";
 import { tip } from "./Tooltip";
 import { barPanel } from "./toolbarStyles";
@@ -159,7 +160,7 @@ export function CanvasStack({ viewOnly, onShare }: { viewOnly: boolean; onShare:
           {SHOW_CABLES && (
             <>
               <Divider />
-              <Row {...row} icon={<Cable size={16} />} label="Signal Flow" pressed={cablesOpen} onClick={withTool("cables", "side_menu", () => setCablesOpen(!cablesOpen))} />
+              <Row {...row} icon={<Cable size={16} />} label="Signal Flow" pressed={cablesOpen} onClick={withTool("cables", "side_menu", () => (cablesOpen ? setCablesOpen(false) : openCables()))} />
             </>
           )}
           <Divider />

@@ -49,6 +49,7 @@ import { OnboardingTour } from "./components/OnboardingTour";
 import { ShareDialog } from "./components/ShareDialog";
 import { SpaceBetweenPanel } from "./components/SpaceBetweenPanel";
 import { CableMiniMenu, CablePanel } from "./components/Cables";
+import { PlugPanel } from "./components/PlugEditor";
 import { ModeBar } from "./components/ModeBar";
 import { AddGearButton, CanvasStack, WIDE_QUERY } from "./components/SideStacks";
 import { Toolbar } from "./components/Toolbar";
@@ -120,6 +121,8 @@ export function App() {
   const spacingOpen = useUi((u) => u.spacingOpen);
   // The Signal Flow tool takes the menus' place.
   const cablesOpen = useUi((u) => u.cablesOpen);
+  // Plug editing (one pedal's plugs, free for everyone) takes the menus' place too.
+  const plugEditing = useUi((u) => !!u.plugEditing);
   const replacing = useUi((u) => u.replacing);
   const editing = useUi((u) => u.editing);
   const setSearchOpen = useUi((u) => u.setSearchOpen);
@@ -305,12 +308,14 @@ export function App() {
               <ScaleKey end className="absolute bottom-[calc(1rem+5px+env(safe-area-inset-bottom))] right-[calc(max(1rem,env(safe-area-inset-right))+40px)] z-10 max-md:hidden" />
               {wide && <CanvasStack viewOnly={viewing} onShare={() => setDialog("share")} />}
               {/* Tablets and up: the selection's menu at the top center. Phones use the little menu under the selection. */}
-              {!phoneSized && !cablesOpen && <ObjectMenu />}
-              {!cablesOpen && <SelectionMiniMenu />}
+              {!phoneSized && !cablesOpen && !plugEditing && <ObjectMenu />}
+              {!cablesOpen && !plugEditing && <SelectionMiniMenu />}
               {/* A picked cable's menu, on the board and in Signal Flow. */}
               <CableMiniMenu />
               {/* Signal Flow's menu, at the top center (above the toolbar on phones). */}
               {cablesOpen && <CablePanel />}
+              {/* Plug editing's hint and Done, in the same spot. */}
+              {plugEditing && <PlugPanel />}
               <ContextMenu />
             </>
           )}

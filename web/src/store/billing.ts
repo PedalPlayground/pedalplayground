@@ -2,7 +2,7 @@ import { create } from "zustand";
 import { BillingUnavailableError, fetchEntitlements, type Entitlements } from "../lib/billing";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "./auth";
-import { SHOW_PRO } from "./ui";
+import { SHOW_PRO, useUi } from "./ui";
 
 interface BillingState {
   entitlements: Entitlements | null;
@@ -60,4 +60,25 @@ export function useBoardAllowance(count: number): { label: string; full: boolean
   if (!enabled || !plan || max === undefined) return null;
   if (plan === "pro" || max === null) return { label: `${count}`, full: false, max: null };
   return { label: `${count}/${max}`, full: count >= max, max };
+}
+
+/**
+ * Cables (Signal Flow) are a Supporter perk; plugs stay free. Everyone gets them while billing is off. Signed-out people
+ * and free accounts are asked to become a Supporter instead.
+ */
+const cablesAllowed = (b: Pick<BillingState, "billingEnabled" | "entitlements">, signedIn: boolean) => !b.billingEnabled || (signedIn && b.entitlements?.plan === "pro");
+
+export function useCanAddCables(): boolean {
+  const signedIn = useAuth((s) => !!s.user);
+  return useBilling((b) => cablesAllowed(b, signedIn));
+}
+
+/** Opens Signal Flow, or the Supporter dialog for anyone who doesn't have cables. Returns whether it opened. */
+export function openCables(): boolean {
+  if (!cablesAllowed(useBilling.getState(), !!useAuth.getState().user)) {
+    useUi.getState().openUpgrade("cables");
+    return false;
+  }
+  useUi.getState().setCablesOpen(true);
+  return true;
 }

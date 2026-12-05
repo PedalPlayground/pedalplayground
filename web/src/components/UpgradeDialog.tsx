@@ -4,7 +4,7 @@ import { fetchPrices, formatPrice, startCheckout, type Interval, type Prices } f
 import { useAuth } from "../store/auth";
 import { useCloud } from "../store/cloud";
 import { useBilling } from "../store/billing";
-import { useUi, type UpgradeReason } from "../store/ui";
+import { SHOW_CABLES, useUi, type UpgradeReason } from "../store/ui";
 import { FOUNDING_NAME, PLAN_NAME, supportHref, trackBeginCheckout } from "../lib/support";
 import { SupporterIcon } from "./SupporterBadge";
 import { track } from "../lib/analytics";
@@ -22,6 +22,7 @@ const HEADLINE: Record<UpgradeReason, string> = {
   save: "This Board Isn't Saved to Your Account",
   avatar: "Use Any Pedal as Your Avatar",
   copy: "Make Your Own Copy",
+  cables: "Wire Up Your Board",
   founding: `Become a ${FOUNDING_NAME}`,
 };
 
@@ -42,6 +43,8 @@ function blurb(reason: UpgradeReason, free: number) {
       return `Free accounts pick an avatar from our featured pedals. ${PLAN_NAME}s can search the whole catalog for theirs.`;
     case "copy":
       return `${PLAN_NAME}s can copy any shared board into their account and make it their own.`;
+    case "cables":
+      return `${PLAN_NAME}s can run cables between their pedals' jacks and see how the signal flows. Adding plugs to your pedals stays free for everyone.`;
     case "founding":
       return `One payment makes you a ${PLAN_NAME} for life, with every perk and no renewals. It's only open to the first founders, and it helps cover the costs of saving and sharing boards for everyone.`;
   }
@@ -50,8 +53,8 @@ function blurb(reason: UpgradeReason, free: number) {
 /** The free plan's board limit when entitlements haven't loaded (matches `plan_limits`). */
 export const FREE_BOARDS = 4;
 
-export const freeFeatures = (free: number) => [`${free} saved boards`, "Share your boards", "Every pedal and pedalboard", "Custom pedals and boards", "Featured pedal avatars"];
-export const SUPPORTER_PERKS = ["Unlimited saved boards", "Copy anyone's shared board", "Any catalog pedal as your avatar", "Keeps Pedal Playground free for everyone"];
+export const freeFeatures = (free: number) => [`${free} saved boards`, "Share your boards", "Every pedal and pedalboard", "Custom pedals and boards", ...(SHOW_CABLES ? ["Plugs on your pedals"] : []), "Featured pedal avatars"];
+export const SUPPORTER_PERKS = ["Unlimited saved boards", ...(SHOW_CABLES ? ["Cables between your pedals"] : []), "Copy anyone's shared board", "Any catalog pedal as your avatar", "Keeps Pedal Playground free for everyone"];
 
 interface PriceLabels {
   /** The price for each billing period, e.g. "$4 / month". */
