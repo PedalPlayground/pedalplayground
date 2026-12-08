@@ -63,6 +63,6 @@ merged into the panel, but keeping settings in the dialog and the panel read-onl
 ## Navigation (2026-11-02)
 
 Plan: https://claude.ai/artifact/MsKYwJCNh9zf75mr7dScBK. Build and Gallery tabs sit next to the logo on both pages
-(`SiteTabs.tsx`). The board name's menu is the board hub: New Playground, your playgrounds, All Playgrounds and
+(`SiteTabs.tsx`). The board name's menu is the board hub: New Board, your boards (with the "2/4" count), All Boards and
 Playground Settings. The canvas cog is Preferences, with a Help group. The header button beside the board name is a
 comments button with a count. Someone else's board shows a bar over the canvas with Create a Copy and Back to Gallery.

@@ -5,6 +5,7 @@ import { track } from "../lib/analytics";
 
 /**
  * `closeX` adds an X button in the top-right corner, for dialogs without their own Close or Cancel button.
+ * `aside` sits at the right end of the title row, for a short muted note such as a count.
  * `footer` sits just below the dialog, on the backdrop, without moving the dialog off center.
  */
 export function Modal({
@@ -14,6 +15,7 @@ export function Modal({
   wide,
   closeX,
   footer,
+  aside,
 }: {
   title: string;
   onClose: () => void;
@@ -21,6 +23,7 @@ export function Modal({
   wide?: boolean;
   closeX?: boolean;
   footer?: ReactNode;
+  aside?: ReactNode;
 }) {
   // Every dialog is counted by its title (always fixed wording, never a board or person's name).
   useEffect(() => track("dialog_open", { dialog: title }), [title]);
@@ -43,7 +46,10 @@ export function Modal({
           className="animate-enter relative min-h-0 w-full overflow-y-auto rounded-container bg-surface p-5 shadow-modal"
           onClick={(e) => e.stopPropagation()}
         >
-          <h2 className={`mb-3 text-base font-semibold ${closeX ? "pr-8" : ""}`}>{title}</h2>
+          <h2 className={`mb-3 flex items-baseline justify-between gap-3 text-base font-semibold ${closeX ? "pr-8" : ""}`}>
+            {title}
+            {aside && <span className="text-sm font-normal tabular-nums text-ink-muted">{aside}</span>}
+          </h2>
           {closeX && (
             <button
               onClick={onClose}

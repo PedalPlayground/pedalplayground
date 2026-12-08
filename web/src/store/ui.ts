@@ -78,7 +78,7 @@ interface UiState {
   setUnits: (u: Units) => void;
   setTheme: (t: Theme) => void;
   openUpgrade: (reason: UpgradeReason) => void;
-  /** The New Playground dialog (name, type and genres) that opens before a signed-in user's fresh board. */
+  /** The New Board dialog (name, type and genres) that opens before a signed-in user's fresh board. */
   newPlaygroundOpen: boolean;
   setNewPlaygroundOpen: (open: boolean) => void;
   /** The Terms, Disclaimer and Privacy window. */

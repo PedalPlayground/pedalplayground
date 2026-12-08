@@ -166,7 +166,7 @@ export function App() {
 
   useEffect(init, [init]);
   useEffect(stripEmailLinkParams, []);
-  // Picks from the My Playgrounds menu on another page (the gallery); see lib/handoff.
+  // Picks from the My Boards menu on another page (the gallery); see lib/handoff.
   const [handoff, setHandoff] = useState(() => {
     const h = takeHandoff();
     if (h?.kind === "open") openAfterSignIn(h.id);

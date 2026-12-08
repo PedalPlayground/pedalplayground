@@ -1,6 +1,6 @@
 import { Check, ChevronDown, ExternalLink, List, LocateFixed, ShoppingBag, ShoppingCart, Zap } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { affiliateProps, BUY_LINKS, buyLinks, DISCLOSURE, type BuyLink } from "../lib/affiliate";
+import { affiliateProps, BUY_LINKS, buyLinks, DISCLOSURE, trackBuy, type BuyLink } from "../lib/affiliate";
 import { imageKey, thumbUrl, type Manifest } from "../lib/catalog";
 import type { Item } from "../lib/types";
 import { usePedalTypes } from "../lib/pedalTypes";
@@ -286,6 +286,7 @@ function Details({ item, name, links, onShow }: { item: Item; name: string; link
           key={l.store}
           href={l.href}
           {...affiliateProps}
+          onClick={() => trackBuy(l, "equipment_list", name)}
           {...tip(`Search ${l.store} for ${name}`)}
           className={`press flex h-8 shrink-0 items-center gap-1.5 rounded-control px-3 text-[13px] font-semibold tracking-[-0.01em] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:h-10 max-sm:w-full max-sm:justify-center ${
             i === 0 ? "ml-auto max-sm:ml-0" : ""
@@ -377,6 +378,7 @@ function BuyButton({ link, name }: { link: BuyLink; name: string }) {
     <a
       href={link.href}
       {...affiliateProps}
+      onClick={() => trackBuy(link, "equipment_list", name)}
       {...tip(`Buy on ${link.store}`)}
       aria-label={`Buy ${name} on ${link.store}`}
       className="press grid size-8 shrink-0 place-items-center rounded-full text-brand outline-none transition-colors hover:bg-brand/10 active:bg-brand/20 focus-visible:ring-2 focus-visible:ring-brand pointer-coarse:size-10"

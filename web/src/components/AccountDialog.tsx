@@ -74,8 +74,14 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
 
   const switchTab = (t: Tab) => {
     setTab(t);
-    // An email typed on Sign In carries over, so fill the username from it too.
-    if (t === "create" && !usernameEdited) setUsername(usernameFromEmail(email));
+    // An email typed on Sign In carries over, so fill the username from it too. A username carries over as itself.
+    if (t === "create" && !usernameEdited) {
+      if (email.includes("@")) setUsername(usernameFromEmail(email));
+      else {
+        setUsername(email.trim());
+        setEmail("");
+      }
+    }
     setStep("form");
     setError(null);
     setMessage(null);
@@ -129,6 +135,8 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
 
   const title = user ? (changing ? "Change Password" : "Account") : tab === "create" ? "Create Account" : "Sign In";
   const emailOk = /.+@.+\..+/.test(email.trim());
+  /** Sign In takes an email or a username (no "@"). */
+  const loginOk = emailOk || (!!email.trim() && !email.includes("@"));
 
   return (
     <Modal
@@ -234,14 +242,14 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
               }}
             >
               <label className={fieldLabel} htmlFor="acct-email">
-                Email
+                Email or Username
               </label>
               <input
                 id="acct-email"
-                type="email"
+                type="text"
                 autoFocus
-                name="email"
-                autoComplete="email"
+                name="username"
+                autoComplete="username"
                 autoCapitalize="none"
                 autoCorrect="off"
                 spellCheck={false}
@@ -257,7 +265,11 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
                 <button
                   type="button"
                   disabled={busy}
-                  onClick={() => (emailOk ? void send() : setError("Enter your email first, and we'll send you a link to reset your password."))}
+                  onClick={() =>
+                    emailOk
+                      ? void send()
+                      : setError("Enter your account's email first, and we'll send you a link to reset your password.")
+                  }
                   className="text-xs text-brand hover:underline disabled:opacity-50"
                 >
                   Forgot Password
@@ -272,7 +284,7 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
                 onChange={(e) => setPassword(e.target.value)}
                 className={`${field} mb-4`}
               />
-              <button type="submit" disabled={!emailOk || !password || busy} className={primary}>
+              <button type="submit" disabled={!loginOk || !password || busy} className={primary}>
                 {busy ? "Signing In…" : "Sign In"}
               </button>
               <button type="button" onClick={() => switchTab("create")} className={secondary}>

@@ -35,7 +35,7 @@ export function PageHeader({ current, dialog, setDialog }: { current: SitePage; 
 
   useEffect(startAvatarSync, []);
   useEffect(() => void useBilling.getState().refresh(), [user?.id]);
-  // Your boards, for the My Playgrounds menu.
+  // Your boards, for the My Boards menu.
   useEffect(() => void useCloud.getState().refreshList(), [user?.id]);
   // Avatar pedals and the What's New feed.
   useEffect(() => void useCatalog.getState().load(), []);

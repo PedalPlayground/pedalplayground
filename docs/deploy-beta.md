@@ -165,7 +165,7 @@ based on browser history events", or the Gallery and Gear filters get counted as
 
 **Events.** `dialog_open` (`dialog`: the dialog's title, sent by `Modal` for every dialog), `panel_open` (`panel`: Add
 Gear or Board Details), `gallery_filter` (`type`, `sort`, `one_person`), `gear_filter` (`kind`, `brand`, `type`,
-`sort`), `login` (`method`), `sign_up`, `password_set`, `board_like`, `board_unlike`, `shared_board_copied`, `add_gear`,
+`sort`), `login` (`method`: password, username, code, email_link), `sign_up`, `password_set`, `board_like`, `board_unlike`, `shared_board_copied`, `add_gear`,
 `custom_item_created`, `share_link_created`, `upgrade_opened`, `whats_new_open`, `whats_new_pedals`, `whats_new_link`.
 `add_gear` also says how the gear was found (`source`: `search`, `trending`, `new`, `replace` or `gear_page`).
 `view_gear` is sent when a Gear item page opens (from the Gear site or a playground's Info button). Both gear events
