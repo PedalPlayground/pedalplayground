@@ -9,7 +9,7 @@ import { SetPasswordDialog } from "./components/SetPasswordForm";
 import { BoardInfoButton, BoardPanel, useBoardPanel } from "./components/BoardPanel";
 import { Canvas } from "./components/Canvas";
 import { BillingReturn } from "./components/BillingReturn";
-import { EmailUnsubscribed } from "./components/EmailUnsubscribed";
+import { EmailReturn, type EmailReturnKind } from "./components/EmailReturn";
 import { ConfirmSignIn } from "./components/ConfirmSignIn";
 import { EquipmentList } from "./components/EquipmentList";
 import { SignalPath } from "./components/SignalPath";
@@ -78,10 +78,11 @@ function readBillingReturn(): "success" | "canceled" | null {
   return v === "success" || v === "canceled" ? v : null;
 }
 
-/** An update email's Unsubscribe link lands on `/?email=unsubscribed` (or `unsubscribe-failed`). */
-function readEmailReturn(): "unsubscribed" | "unsubscribe-failed" | null {
-  const v = new URLSearchParams(window.location.search).get("email");
-  return v === "unsubscribed" || v === "unsubscribe-failed" ? v : null;
+/** An update email's links land on `/?email=subscribe&t=<token>`, `/?email=unsubscribed` (or `unsubscribe-failed`). */
+function readEmailReturn(): { kind: EmailReturnKind; token: string | null } | null {
+  const params = new URLSearchParams(window.location.search);
+  const kind = params.get("email");
+  return kind === "subscribe" || kind === "unsubscribed" || kind === "unsubscribe-failed" ? { kind, token: params.get("t") } : null;
 }
 
 /** Removes the sign-in params so a reload or shared URL doesn't carry the token. */
@@ -91,6 +92,7 @@ function stripEmailLinkParams() {
   params.delete("type");
   params.delete("billing");
   params.delete("email");
+  params.delete("t");
   const qs = params.toString();
   window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
 }
@@ -369,7 +371,7 @@ export function App() {
       <OnboardingTour />
       <TooltipLayer />
       {billingReturn === "success" && <BillingReturn onDone={() => setBillingReturn(null)} />}
-      {emailReturn && <EmailUnsubscribed ok={emailReturn === "unsubscribed"} onDone={() => setEmailReturn(null)} />}
+      {emailReturn && <EmailReturn kind={emailReturn.kind} token={emailReturn.token} onDone={() => setEmailReturn(null)} />}
       <UpgradeDialog onSignIn={() => setDialog("account")} />
       <SuggestFixHost onSignIn={() => setDialog("account")} />
       {/* Not over other dialogs or the sign-in confirmation. */}

@@ -1,8 +1,8 @@
 -- Email updates opt-in and sign-up source (safe to re-run).
 -- One private row per account. `updates` is the "Email me updates" choice: false until someone turns it on, so no
 -- account is ever assumed to want marketing email. Accounts made before this have no row, which means "never asked".
--- `unsubscribe_token` goes in every update email; the email-unsubscribe edge function turns `updates` off with it, no
--- sign-in needed. `signup_source` is where a new account first came from (utm tags and referrer site), for comparing
+-- `unsubscribe_token` goes in every update email; the email-prefs edge function turns `updates` off (or on, from the
+-- site's confirm button) with it, no sign-in needed. `signup_source` is where a new account first came from (utm tags and referrer site), for comparing
 -- marketing channels; it is never shown to anyone.
 
 create table if not exists public.email_prefs (
@@ -73,17 +73,24 @@ create trigger on_auth_user_created_email_prefs
   after insert on auth.users
   for each row execute function public.create_email_prefs_for_new_user();
 
--- Called by the email-unsubscribe edge function (service role only). True when the token matched an account.
-create or replace function public.email_unsubscribe(token uuid)
+-- Accounts made before this get a row too ("never asked", updates off), so the one-time "want updates?" email has a
+-- token to opt in or out with.
+insert into public.email_prefs (user_id)
+select id from auth.users
+on conflict (user_id) do nothing;
+
+-- Called by the email-prefs edge function (service role only): turns updates on or off for the account with this
+-- token. True when the token matched an account.
+create or replace function public.email_set_updates(token uuid, on_ boolean)
 returns boolean
 language sql
 security definer
 set search_path = public
 as $$
   with done as (
-    update public.email_prefs set updates = false where unsubscribe_token = token returning 1
+    update public.email_prefs set updates = on_ where unsubscribe_token = token returning 1
   )
   select exists (select 1 from done);
 $$;
 
-revoke all on function public.email_unsubscribe(uuid) from public, anon, authenticated;
+revoke all on function public.email_set_updates(uuid, boolean) from public, anon, authenticated;

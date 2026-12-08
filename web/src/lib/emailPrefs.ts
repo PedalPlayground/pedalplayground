@@ -1,3 +1,4 @@
+import { track } from "./analytics";
 import { supabase } from "./supabase";
 
 /**
@@ -56,4 +57,16 @@ export function firstTouch(): Record<string, string> | undefined {
   } catch {
     return undefined;
   }
+}
+
+/**
+ * Opts in with an update email's token (the "Yes, Keep Me Posted" button), no sign-in needed. True on success.
+ * Goes through the email-prefs edge function, since the token isn't readable from the browser.
+ */
+export async function subscribeWithToken(token: string): Promise<boolean> {
+  if (!supabase || !token) return false;
+  const { data, error } = await supabase.functions.invoke<{ ok?: boolean }>("email-prefs", { body: { t: token, updates: true } });
+  if (error || !data?.ok) return false;
+  track("email_updates", { on: "yes", from: "email" });
+  return true;
 }
