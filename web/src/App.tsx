@@ -280,7 +280,7 @@ export function App() {
           </div>
           {openingShared && <p className="absolute inset-0 grid place-items-center text-sm text-ink-muted">Opening board…</p>}
           {!covered && (
-            <BoardLabel onEdit={() => editPlayground()} onSignIn={() => setDialog("account")} comments={<BoardInfoButton />} />
+            <BoardLabel onEdit={editPlayground} onSignIn={() => setDialog("account")} onPlaygrounds={() => setDialog("playgrounds")} comments={<BoardInfoButton />} />
           )}
           {/* The other modes cover the canvas; the canvas stays mounted so the view is kept for coming back. */}
           {mode === "list" ? (
