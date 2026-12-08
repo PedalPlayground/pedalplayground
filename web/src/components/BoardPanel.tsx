@@ -1,7 +1,7 @@
-import { ArrowLeft, Copy, Flag, Heart, MessageSquare, Pencil, Trash2, X } from "lucide-react";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, Copy, Flag, Heart, MessageSquare, Pencil, SquareArrowOutUpRight, Trash2, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { create } from "zustand";
-import { track } from "../lib/analytics";
+import { track, withTool } from "../lib/analytics";
 import {
   addComment,
   COMMENT_MAX,
@@ -30,6 +30,7 @@ import { usePlayground } from "../store/playground";
 import { useUi } from "../store/ui";
 import { RoleBadges, RoleBadgesSlot, nameLink } from "./RoleBadge";
 import { tip } from "./Tooltip";
+import { barDivider, barGhostButton, barPanel } from "./toolbarStyles";
 
 const TYPE_LABELS = Object.fromEntries(PLAYGROUND_TYPES) as Record<string, string>;
 
@@ -41,7 +42,11 @@ interface PanelState {
   setUnseen: (n: number) => void;
   /** Comments on the board, shown on the header button; null when it has no comments section (not in the gallery). */
   count: number | null;
-  /** Bumped when the board's settings change elsewhere (the Playground Settings dialog), so the panel reloads. */
+  /** Likes on the board, for the canvas's top-right bar; null when it isn't in the gallery. */
+  likes: number | null;
+  /** Whether you've liked it. */
+  liked: boolean;
+  /** Bumped when the board's settings change elsewhere (the Board Settings dialog), so the panel reloads. */
   version: number;
   refresh: () => void;
 }
@@ -77,13 +82,15 @@ export const useBoardPanel = create<PanelState>((set) => ({
   unseen: 0,
   setUnseen: (unseen) => set({ unseen }),
   count: null,
+  likes: null,
+  liked: false,
   version: 0,
   refresh: () => set((s) => ({ version: s.version + 1 })),
 }));
 
 /**
  * The board the panel is about: a shared board being viewed, or your own board once it's shared.
- * Private boards have no panel; their settings are in the Playground Settings dialog.
+ * Private boards have no panel; their settings are in the Board Settings dialog.
  */
 function usePanelTarget(): { id: string | null; viewing: boolean } {
   const viewingId = useUi((u) => u.viewing?.id ?? null);
@@ -103,11 +110,17 @@ export function BoardInfoButton() {
 
   // Load the counts when the board changes, and for your own board when you come back to the tab.
   useEffect(() => {
-    useBoardPanel.setState({ unseen: 0, count: null });
+    useBoardPanel.setState({ unseen: 0, count: null, likes: null, liked: false });
     if (!id) return;
     const check = () =>
       fetchBoardPanel(id).then(
-        (p) => useBoardPanel.setState({ unseen: viewing ? 0 : (p?.new_comments ?? 0), count: p?.in_gallery ? p.comment_count : null }),
+        (p) =>
+          useBoardPanel.setState({
+            unseen: viewing ? 0 : (p?.new_comments ?? 0),
+            count: p?.in_gallery ? p.comment_count : null,
+            likes: p?.in_gallery ? p.like_count : null,
+            liked: !!p?.liked,
+          }),
         () => undefined,
       );
     void check();
@@ -136,8 +149,89 @@ export function BoardInfoButton() {
 }
 
 /**
+ * The canvas's top-right bar (tablets and up): likes and comments once the board is in the gallery, then Share on your
+ * own board. Comments open the board panel, like the comments button beside the board name does on phones. The counts
+ * come from `BoardInfoButton`, which the board label always mounts.
+ */
+export function BoardActions({ onShare, onSignIn }: { onShare: () => void; onSignIn: () => void }) {
+  const { id, viewing } = usePanelTarget();
+  const { open, setOpen, unseen, count, likes, liked, refresh } = useBoardPanel();
+  const user = useAuth((s) => s.user);
+  const restriction = useRestriction();
+  const own = !viewing;
+
+  const like = async () => {
+    if (!id || likes === null) return;
+    if (!user) return onSignIn();
+    if (restriction.restricted) return window.alert(moderationError("account_restricted", restriction.until));
+    const next = !liked;
+    useBoardPanel.setState({ liked: next, likes: Math.max(0, likes + (next ? 1 : -1)) });
+    try {
+      const n = await setGalleryLike(id, next, useUi.getState().viewing?.slug ?? useCloud.getState().slug ?? undefined);
+      useBoardPanel.setState({ likes: n });
+    } catch {
+      useBoardPanel.setState({ liked, likes });
+    }
+    // The open panel shows the count too.
+    refresh();
+  };
+
+  const parts: ReactNode[] = [];
+  if (id && likes !== null) {
+    const label = `${likes} ${likes === 1 ? "like" : "likes"}`;
+    parts.push(
+      <button
+        key="like"
+        type="button"
+        onClick={() => void like()}
+        disabled={own}
+        aria-pressed={own ? undefined : liked}
+        aria-label={own ? label : `${liked ? "Unlike" : "Like"}, ${label}`}
+        {...tip(own ? "Likes" : liked ? "Unlike" : "Like", { side: "bottom" })}
+        className={`${barGhostButton} tabular-nums disabled:cursor-default disabled:hover:bg-transparent ${liked ? "!text-danger" : ""}`}
+      >
+        <Heart size={16} fill={liked ? "currentColor" : "none"} />
+        {likes}
+      </button>,
+    );
+  }
+  if (id) {
+    const label = count === null ? "Board info" : `Board info and ${count} ${count === 1 ? "comment" : "comments"}${unseen ? `, ${unseen} new` : ""}`;
+    parts.push(
+      <button
+        key="comments"
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-label={label}
+        aria-pressed={open}
+        {...tip(count === null ? "Board Info" : "Info & Comments", { side: "bottom" })}
+        className={`${barGhostButton} relative tabular-nums ${open ? "bg-brand/10 !text-brand hover:bg-brand/15" : ""}`}
+      >
+        <MessageSquare size={16} />
+        {count !== null && count}
+        {unseen > 0 && <span aria-hidden className="absolute right-1 top-0.5 size-2 rounded-full bg-brand ring-2 ring-surface" />}
+      </button>,
+    );
+  }
+  if (own) {
+    parts.push(
+      <button key="share" type="button" onClick={withTool("share", "canvas", onShare)} className={barGhostButton}>
+        <SquareArrowOutUpRight size={15} />
+        Share
+      </button>,
+    );
+  }
+  if (!parts.length) return null;
+  return (
+    <div className={`flex items-center gap-0.5 ${barPanel}`}>
+      {parts.flatMap((p, i) => (i ? [<span key={`d${i}`} className={barDivider} />, p] : [p]))}
+    </div>
+  );
+}
+
+/**
  * How a shared or gallery board reads: a summary (owner, type, description, likes) and its comments.
- * The same view for your own shared board, plus an Edit button for the Playground Settings dialog.
+ * The same view for your own shared board, plus an Edit button for the Board Settings dialog.
  * A column left of the canvas on larger screens, a sheet on phones.
  */
 export function BoardPanel({ onSignIn, onEdit }: { onSignIn: () => void; onEdit: () => void }) {
@@ -161,7 +255,7 @@ export function BoardPanel({ onSignIn, onEdit }: { onSignIn: () => void; onEdit:
     try {
       const p = await fetchBoardPanel(id);
       setInfo(p);
-      useBoardPanel.setState({ count: p?.in_gallery ? p.comment_count : null });
+      useBoardPanel.setState({ count: p?.in_gallery ? p.comment_count : null, likes: p?.in_gallery ? p.like_count : null, liked: !!p?.liked });
       setComments(p && (p.comments_open || (p.is_owner && p.in_gallery)) ? await fetchComments(id) : []);
     } catch {
       setFailed(true);
@@ -260,8 +354,8 @@ export function BoardPanel({ onSignIn, onEdit }: { onSignIn: () => void; onEdit:
           <button
             type="button"
             onClick={onEdit}
-            aria-label="Playground Settings"
-            {...tip("Playground Settings", { side: "bottom" })}
+            aria-label="Board Settings"
+            {...tip("Board Settings", { side: "bottom" })}
             className="grid size-8 shrink-0 place-items-center rounded-control text-ink-muted outline-none hover:bg-surface-hover hover:text-ink focus-visible:ring-2 focus-visible:ring-brand"
           >
             <Pencil size={15} />
@@ -334,11 +428,15 @@ function Engagement({
     if (!user) return onSignIn();
     if (restriction.restricted) return window.alert(moderationError("account_restricted", restriction.until));
     const liked = !info.liked;
-    setInfo({ ...info, liked, like_count: Math.max(0, info.like_count + (liked ? 1 : -1)) });
+    const show = (i: BoardPanelInfo) => {
+      setInfo(i);
+      useBoardPanel.setState({ likes: i.like_count, liked: i.liked });
+    };
+    show({ ...info, liked, like_count: Math.max(0, info.like_count + (liked ? 1 : -1)) });
     try {
-      setInfo({ ...info, liked, like_count: await setGalleryLike(id, liked, useUi.getState().viewing?.slug ?? useCloud.getState().slug ?? undefined) });
+      show({ ...info, liked, like_count: await setGalleryLike(id, liked, useUi.getState().viewing?.slug ?? useCloud.getState().slug ?? undefined) });
     } catch {
-      setInfo(info);
+      show(info);
     }
   };
   const copy = () => {
@@ -456,7 +554,7 @@ function Social({
           <p className="mt-4 border-t border-line pt-4 text-[13px] text-ink-muted">
             Shared by link. Add it to the Public Gallery (
             <button type="button" onClick={onEdit} className="font-semibold text-brand">
-              Playground Settings
+              Board Settings
             </button>
             ) for likes and comments.
           </p>

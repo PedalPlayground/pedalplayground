@@ -6,7 +6,7 @@ import { trackPage } from "./lib/analytics";
 import type { EmailOtpType } from "@supabase/supabase-js";
 import { AccountDialog } from "./components/AccountDialog";
 import { SetPasswordDialog } from "./components/SetPasswordForm";
-import { BoardInfoButton, BoardPanel, useBoardPanel } from "./components/BoardPanel";
+import { BoardActions, BoardInfoButton, BoardPanel, useBoardPanel } from "./components/BoardPanel";
 import { Canvas } from "./components/Canvas";
 import { BillingReturn } from "./components/BillingReturn";
 import { ConfirmSignIn } from "./components/ConfirmSignIn";
@@ -33,7 +33,7 @@ import type { PlaygroundSummary } from "./lib/cloud";
 import { SaveStatus } from "./components/SaveStatus";
 import { SelectionMiniMenu } from "./components/SelectionMiniMenu";
 import { SearchPanel, showNewGear } from "./components/SearchPanel";
-import { SHOW_MODES, tourSeen, useUi } from "./store/ui";
+import { SHOW_CABLES, SHOW_MODES, tourSeen, useUi } from "./store/ui";
 import { ObjectMenu } from "./components/ObjectMenu";
 import { ContextMenu } from "./components/ContextMenu";
 import { SuggestFixHost } from "./components/SuggestGearDialog";
@@ -48,8 +48,9 @@ import { StandingNotice } from "./components/StandingNotice";
 import { OnboardingTour } from "./components/OnboardingTour";
 import { ShareDialog } from "./components/ShareDialog";
 import { SpaceBetweenPanel } from "./components/SpaceBetweenPanel";
-import { PlugPanel } from "./components/PlugEditor";
-import { AddGearButton, CanvasStack, ObjectStack, WIDE_QUERY } from "./components/SideStacks";
+import { CableMiniMenu, CablePanel } from "./components/Cables";
+import { ModeBar } from "./components/ModeBar";
+import { AddGearButton, CanvasStack, WIDE_QUERY } from "./components/SideStacks";
 import { Toolbar } from "./components/Toolbar";
 import { PHONE_QUERY, useMediaQuery } from "./lib/viewport";
 import { UpgradeDialog } from "./components/UpgradeDialog";
@@ -117,7 +118,8 @@ export function App() {
   const openUpgrade = useUi((u) => u.openUpgrade);
   const searchOpen = useUi((u) => u.searchOpen);
   const spacingOpen = useUi((u) => u.spacingOpen);
-  const plugEditing = useUi((u) => u.plugEditing);
+  // The Signal Flow tool takes the menus' place.
+  const cablesOpen = useUi((u) => u.cablesOpen);
   const replacing = useUi((u) => u.replacing);
   const editing = useUi((u) => u.editing);
   const setSearchOpen = useUi((u) => u.setSearchOpen);
@@ -280,7 +282,9 @@ export function App() {
           </div>
           {openingShared && <p className="absolute inset-0 grid place-items-center text-sm text-ink-muted">Opening board…</p>}
           {!covered && (
-            <BoardLabel onEdit={() => editPlayground()} onSignIn={() => setDialog("account")} comments={<BoardInfoButton />} />
+            <BoardLabel onEdit={editPlayground} onSignIn={() => setDialog("account")} onPlaygrounds={() => setDialog("playgrounds")} comments={<BoardInfoButton />}
+              actions={<BoardActions onShare={() => setDialog("share")} onSignIn={() => setDialog("account")} />}
+            />
           )}
           {/* The other modes cover the canvas; the canvas stays mounted so the view is kept for coming back. */}
           {mode === "list" ? (
@@ -299,17 +303,14 @@ export function App() {
               <SupportNudge from="canvas" className="absolute z-10 bottom-[calc(1rem+env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))]" />
               {/* Paired with the Settings cog in the lower-right corner. */}
               <ScaleKey end className="absolute bottom-[calc(1rem+5px+env(safe-area-inset-bottom))] right-[calc(max(1rem,env(safe-area-inset-right))+40px)] z-10 max-md:hidden" />
-              {wide ? (
-                <>
-                  {!plugEditing && <ObjectStack />}
-                  <CanvasStack viewOnly={viewing} onShare={() => setDialog("share")} />
-                </>
-              ) : (
-                // Tablets keep the full bar; phones (and larger screens) use the little menu under the selection.
-                !phoneSized && !plugEditing && <ObjectMenu />
-              )}
-              {/* While plugs are being edited, their panel takes the menus' place. */}
-              {plugEditing ? <PlugPanel /> : <SelectionMiniMenu />}
+              {wide && <CanvasStack viewOnly={viewing} onShare={() => setDialog("share")} />}
+              {/* Tablets and up: the selection's menu at the top center. Phones use the little menu under the selection. */}
+              {!phoneSized && !cablesOpen && <ObjectMenu />}
+              {!cablesOpen && <SelectionMiniMenu />}
+              {/* A picked cable's menu, on the board and in Signal Flow. */}
+              <CableMiniMenu />
+              {/* Signal Flow's menu, at the top center (above the toolbar on phones). */}
+              {cablesOpen && <CablePanel />}
               <ContextMenu />
             </>
           )}
@@ -321,7 +322,7 @@ export function App() {
           </div>
 
           {/* Action confirmations pop up at the top center. On tablets they drop below the selection bar when it's showing. */}
-          <ActionToast className={`absolute left-1/2 -translate-x-1/2 [--enter-y:-8px] ${hasSelection && !wide ? "top-3 sm:top-16" : "top-3"}`} />
+          <ActionToast className={`absolute left-1/2 -translate-x-1/2 [--enter-y:-8px] ${cablesOpen ? "top-[11rem] sm:top-[10rem]" : hasSelection ? "top-3 sm:top-[10rem] xl:top-[6.75rem]" : "top-3"}`} />
 
 
           {!covered && (
@@ -329,8 +330,15 @@ export function App() {
             // Stays put when the gear panel opens; the panel sits above it where the two meet on narrower screens.
             className="absolute bottom-[calc(0.75rem+env(safe-area-inset-bottom))] left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 flex-col items-center gap-2 max-sm:left-[max(0.75rem,env(safe-area-inset-left))] max-sm:right-[max(0.75rem,env(safe-area-inset-right))] max-sm:max-w-none max-sm:translate-x-0 sm:bottom-[calc(1rem+env(safe-area-inset-bottom))]">
             {!searchOpen && <ScaleKey className="self-start md:hidden" />}
+            {/* The board's modes, at the bottom center: under Add Gear on larger screens, above the toolbar on smaller ones. */}
+            {SHOW_CABLES && !viewing && mode === "playground" && !wide && <ModeBar />}
             {wide ? (
-              !viewing && <AddGearButton onClick={withTool("add_gear", "toolbar", () => setSearchOpen(replacing || editing ? true : !searchOpen))} />
+              // Add Gear leads the mode bar when it's showing; otherwise it stands on its own.
+              SHOW_CABLES && !viewing && mode === "playground" ? (
+                <ModeBar onAddGear={withTool("add_gear", "toolbar", () => setSearchOpen(replacing || editing ? true : !searchOpen))} />
+              ) : (
+                !viewing && !cablesOpen && <AddGearButton onClick={withTool("add_gear", "toolbar", () => setSearchOpen(replacing || editing ? true : !searchOpen))} />
+              )
             ) : (
               <Toolbar viewOnly={viewing} onPlace={() => setSearchOpen(replacing || editing ? true : !searchOpen)} onShare={() => setDialog("share")} />
             )}
