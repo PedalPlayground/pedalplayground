@@ -5,7 +5,7 @@ import { SHOW_PRO, useUi } from "../store/ui";
 import { Modal } from "./Modal";
 
 /** Last time the text below changed. */
-const UPDATED = "October 28, 2026";
+const UPDATED = "December 8, 2026";
 
 const h = "mb-1 mt-4 text-sm font-semibold";
 const p = "text-sm text-ink-muted";
@@ -54,7 +54,7 @@ export function LegalDialog() {
         <h3 className={h}>What we collect</h3>
         <p className={p}>
           If you create an account: your email address, your username (which is public on boards you share), and your boards.
-          Sign-in and storage run on Supabase.{SHOW_PRO && " If you become a Supporter, Stripe handles your payment details; we never see your card number."} We count how often catalog gear is added, without recording who added it. We don't sell your data. To delete your account and everything saved to it, find @tehtrav on X or Threads and ask; we'll remove it within 30 days.
+          Sign-in and storage run on Supabase.{SHOW_PRO && " If you become a Supporter, Stripe handles your payment details; we never see your card number."} If you turn on Email Me Updates, we email you news about the site about once a month; every email has a one-click unsubscribe, and you can turn it off in your Account. When you create an account we note where you first came from (the link's campaign tags or the site that linked here), to see which places bring people in. We count how often catalog gear is added, without recording who added it. We don't sell your data. To delete your account and everything saved to it, find @tehtrav on X or Threads and ask; we'll remove it within 30 days.
         </p>
 
         <h3 className={h}>Analytics and cookies</h3>

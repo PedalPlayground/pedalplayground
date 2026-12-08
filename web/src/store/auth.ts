@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { EmailOtpType, User } from "@supabase/supabase-js";
 import { identifyUser, track } from "../lib/analytics";
+import { firstTouch } from "../lib/emailPrefs";
 import { fetchUsername } from "../lib/profiles";
 import { supabase } from "../lib/supabase";
 
@@ -24,9 +25,9 @@ interface AuthState {
   signInWithPassword: (login: string, password: string) => Promise<string | null>;
   /**
    * Creates an account with a password. "confirm" means the account exists but the email must be confirmed first
-   * (when the project requires it); otherwise the user is signed in.
+   * (when the project requires it); otherwise the user is signed in. `emailUpdates` is the "Email Me Updates" choice.
    */
-  signUp: (email: string, password: string, username: string) => Promise<{ error: string | null; confirm?: boolean }>;
+  signUp: (email: string, password: string, username: string, emailUpdates?: boolean) => Promise<{ error: string | null; confirm?: boolean }>;
   /**
    * Emails a password reset code and link. Supabase answers the same way whether or not the email has an account.
    * Returns an error message, or null on success.
@@ -128,7 +129,7 @@ export const useAuth = create<AuthState>((set, get) => ({
     if (!supabase) return "Cloud sign-in is not configured.";
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin, ...(username ? { data: { username } } : {}) },
+      options: { emailRedirectTo: window.location.origin, ...(username ? { data: { username, email_updates: false, signup_source: firstTouch() } } : {}) },
     });
     return error ? signUpError(error.message) : null;
   },
@@ -150,18 +151,19 @@ export const useAuth = create<AuthState>((set, get) => ({
       : friendly(error.message);
   },
 
-  signUp: async (email, password, username) => {
+  signUp: async (email, password, username, emailUpdates = false) => {
     if (!supabase) return { error: "Cloud sign-in is not configured." };
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { emailRedirectTo: window.location.origin, data: { username } },
+      // Where they first came from (signup_source) lets sign-ups be counted by marketing channel.
+      options: { emailRedirectTo: window.location.origin, data: { username, email_updates: emailUpdates, signup_source: firstTouch() } },
     });
     if (error) return { error: signUpError(error.message) };
     // Supabase answers an already-registered email with a user that has no identities (so it doesn't leak who has
     // an account); treat it as "sign in instead".
     if (data.user && data.user.identities?.length === 0) return { error: "There's already an account with that email. Sign in instead." };
-    track("sign_up");
+    track("sign_up", { email_updates: emailUpdates ? "yes" : "no" });
     return { error: null, confirm: !data.session };
   },
 

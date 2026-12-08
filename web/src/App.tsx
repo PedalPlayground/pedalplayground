@@ -9,6 +9,7 @@ import { SetPasswordDialog } from "./components/SetPasswordForm";
 import { BoardInfoButton, BoardPanel, useBoardPanel } from "./components/BoardPanel";
 import { Canvas } from "./components/Canvas";
 import { BillingReturn } from "./components/BillingReturn";
+import { EmailUnsubscribed } from "./components/EmailUnsubscribed";
 import { ConfirmSignIn } from "./components/ConfirmSignIn";
 import { EquipmentList } from "./components/EquipmentList";
 import { SignalPath } from "./components/SignalPath";
@@ -77,12 +78,19 @@ function readBillingReturn(): "success" | "canceled" | null {
   return v === "success" || v === "canceled" ? v : null;
 }
 
+/** An update email's Unsubscribe link lands on `/?email=unsubscribed` (or `unsubscribe-failed`). */
+function readEmailReturn(): "unsubscribed" | "unsubscribe-failed" | null {
+  const v = new URLSearchParams(window.location.search).get("email");
+  return v === "unsubscribed" || v === "unsubscribe-failed" ? v : null;
+}
+
 /** Removes the sign-in params so a reload or shared URL doesn't carry the token. */
 function stripEmailLinkParams() {
   const params = new URLSearchParams(window.location.search);
   params.delete("token_hash");
   params.delete("type");
   params.delete("billing");
+  params.delete("email");
   const qs = params.toString();
   window.history.replaceState(null, "", window.location.pathname + (qs ? `?${qs}` : ""));
 }
@@ -148,6 +156,7 @@ export function App() {
   const [emailLink] = useState(readEmailLinkParams);
   const [confirming, setConfirming] = useState(!!emailLink);
   const [billingReturn, setBillingReturn] = useState(readBillingReturn);
+  const [emailReturn, setEmailReturn] = useState(readEmailReturn);
   // Leaving Stripe Checkout without paying is part of the supporter funnel too.
   useEffect(() => void (billingReturn === "canceled" && trackCheckoutResult("canceled")), []);
 
@@ -157,7 +166,7 @@ export function App() {
   const newPlaygroundOpen = useUi((u) => u.newPlaygroundOpen);
   // A shared playground opened from a link isn't the place for the tour (it would add a demo pedal to it).
   const recovering = useAuth((s) => s.recovering);
-  const busy = confirming || recovering || !!billingReturn || dialog !== null || upgradeOpen || newPlaygroundOpen || viewing;
+  const busy = confirming || recovering || !!billingReturn || !!emailReturn || dialog !== null || upgradeOpen || newPlaygroundOpen || viewing;
   useEffect(() => {
     if (busy || tourSeen()) return;
     const t = setTimeout(startTour, 800);
@@ -360,6 +369,7 @@ export function App() {
       <OnboardingTour />
       <TooltipLayer />
       {billingReturn === "success" && <BillingReturn onDone={() => setBillingReturn(null)} />}
+      {emailReturn && <EmailUnsubscribed ok={emailReturn === "unsubscribed"} onDone={() => setEmailReturn(null)} />}
       <UpgradeDialog onSignIn={() => setDialog("account")} />
       <SuggestFixHost onSignIn={() => setDialog("account")} />
       {/* Not over other dialogs or the sign-in confirmation. */}
