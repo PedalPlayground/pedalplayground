@@ -1,0 +1,135 @@
+<!--
+  One-time "what's new, want updates?" email to every account (docs/email.md).
+  Subject: Pedal Playground got a big update (and a quick question)
+  From: Trav at Pedal Playground <trav@news.pedalplayground.com>
+  Placeholders: {{SITE_URL}}, {{USERNAME}}, {{OPTIN_URL}} (= SITE_URL/?email=subscribe&t=<token>),
+  {{UNSUBSCRIBE_URL}} (= the email-prefs function ?t=<token>), {{POSTAL_ADDRESS}}.
+  Feature images live in web/public/email/feature-*.png (sources in docs/email-features.html).
+  Same layout as docs/auth-email-template.html; keep them in step.
+-->
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="supported-color-schemes" content="light dark" />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:opsz,wght@9..40,500;9..40,600&display=swap" rel="stylesheet" />
+    <style>
+      :root { color-scheme: light dark; supported-color-schemes: light dark; }
+      body { margin: 0; padding: 0; }
+      /* The 1px border is translucent and the card's fill stops inside it, so the border darkens the shadow under it. */
+      .pp-card { background-clip: padding-box !important; }
+      .pp-logo-dark { display: none; }
+      @media (prefers-color-scheme: dark) {
+        .pp-bg { background-color: #131418 !important; background-image: url("{{SITE_URL}}/email/dots-dark.png") !important; }
+        .pp-card { background-color: #1b1c21 !important; border-color: rgba(255, 255, 255, 0.08) !important; box-shadow: 0 12px 16px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -4px rgba(0, 0, 0, 0.4) !important; }
+        .pp-head { border-bottom-color: rgba(255, 255, 255, 0.06) !important; }
+        .pp-text { color: #ececf1 !important; }
+        .pp-muted { color: #9a9ca8 !important; }
+        .pp-code { background-color: #26272e !important; color: #ececf1 !important; }
+        .pp-button { background-color: #6c6cff !important; }
+        .pp-logo-light { display: none !important; }
+        .pp-logo-dark { display: block !important; }
+      }
+      /* Outlook.com dark mode */
+      [data-ogsc] .pp-text { color: #ececf1 !important; }
+      [data-ogsc] .pp-muted { color: #9a9ca8 !important; }
+    </style>
+  </head>
+  <body class="pp-bg" style="margin:0;padding:0;background-color:#f8f8f8;background-image:url('{{SITE_URL}}/email/dots-light.png');background-repeat:repeat;">
+    <div style="display:none;max-height:0;overflow:hidden;mso-hide:all;">The Gallery, Gear pages, and a quick question about updates.</div>
+    <table role="presentation" class="pp-bg" width="100%" cellpadding="0" cellspacing="0" border="0" bgcolor="#f8f8f8" background="{{SITE_URL}}/email/dots-light.png" style="background-color:#f8f8f8;background-image:url('{{SITE_URL}}/email/dots-light.png');background-repeat:repeat;padding:48px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" class="pp-card" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:520px;background-color:#ffffff;background-clip:padding-box;border:1px solid rgba(0,0,0,0.05);border-radius:8px;box-shadow:0 12px 16px -3px rgba(0,0,0,0.09),0 4px 6px -4px rgba(0,0,0,0.06);">
+            <tr>
+              <td class="pp-head" style="padding:12px 20px;border-bottom:1px solid rgba(0,0,0,0.05);">
+                <img class="pp-logo-light" src="{{SITE_URL}}/email/logo-light.png" width="153" height="30" alt="Pedal Playground" style="display:block;width:153px;height:30px;border:0;outline:none;text-decoration:none;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#272c25;" />
+                <!--[if !mso]><!-->
+                <img class="pp-logo-dark" src="{{SITE_URL}}/email/logo-dark.png" width="153" height="30" alt="Pedal Playground" style="display:none;width:153px;height:30px;border:0;outline:none;text-decoration:none;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;color:#ececf1;" />
+                <!--<![endif]-->
+              </td>
+            </tr>
+                        <tr>
+              <td class="pp-text" style="padding:20px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;">
+                Hi {{USERNAME}},
+              </td>
+            </tr>
+            <tr>
+              <td class="pp-text" style="padding:16px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;">
+                You have an account on Pedal Playground, so here's what's new since the 2.0 relaunch:
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 20px 0 20px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="120" valign="top" style="width:120px;padding-right:16px;"><a href="{{SITE_URL}}/gallery/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12"><img src="{{SITE_URL}}/email/feature-gallery.png" width="120" height="80" alt="" style="display:block;width:120px;height:80px;border:0;outline:none;border-radius:6px;" /></a></td>
+                    <td valign="top" class="pp-text" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;"><a href="{{SITE_URL}}/gallery/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12" class="pp-text" style="color:#000000;text-decoration:none;font-weight:600;">Gallery</a><br />Browse nearly 1,000 boards from other players, like and comment, and open a copy to start your own.</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 20px 0 20px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="120" valign="top" style="width:120px;padding-right:16px;"><a href="{{SITE_URL}}/gear/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12"><img src="{{SITE_URL}}/email/feature-gear.png" width="120" height="80" alt="" style="display:block;width:120px;height:80px;border:0;outline:none;border-radius:6px;" /></a></td>
+                    <td valign="top" class="pp-text" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;"><a href="{{SITE_URL}}/gear/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12" class="pp-text" style="color:#000000;text-decoration:none;font-weight:600;">Gear</a><br />Every pedal has its own page with its size and the boards it's on. Missing one? Suggest it right from the site.</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 20px 0 20px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="120" valign="top" style="width:120px;padding-right:16px;"><a href="{{SITE_URL}}/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12"><img src="{{SITE_URL}}/email/feature-devices.png" width="120" height="80" alt="" style="display:block;width:120px;height:80px;border:0;outline:none;border-radius:6px;" /></a></td>
+                    <td valign="top" class="pp-text" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;"><a href="{{SITE_URL}}/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12" class="pp-text" style="color:#000000;text-decoration:none;font-weight:600;">Your boards, everywhere</a><br />Boards save to your account, so they follow you to any device. Sign in with your email or your username.</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 20px 0 20px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td width="120" valign="top" style="width:120px;padding-right:16px;"><a href="{{SITE_URL}}/support/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12"><img src="{{SITE_URL}}/email/feature-support.png" width="120" height="80" alt="" style="display:block;width:120px;height:80px;border:0;outline:none;border-radius:6px;" /></a></td>
+                    <td valign="top" class="pp-text" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;"><a href="{{SITE_URL}}/support/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12" class="pp-text" style="color:#000000;text-decoration:none;font-weight:600;">Supporters</a><br />Pedal Playground is built and paid for by one person. If it's useful to you, becoming a Supporter keeps it free for everyone.</td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td class="pp-text" style="padding:20px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;">
+                <strong style="font-weight:600;">Quick question:</strong> want an email about once a month with new pedals, standout boards and new features?
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:16px 20px 0 20px;">
+                <a class="pp-button" href="{{OPTIN_URL}}"
+                   style="display:block;background-color:#5c62fc;color:#ffffff;text-decoration:none;text-align:center;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:600;line-height:16px;letter-spacing:-0.15px;padding:12px 12px;border-radius:5px;box-shadow:0 1px 2px rgba(0,0,0,0.05);">Yes, keep me posted</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="pp-text" style="padding:16px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;">
+                If not, no need to do anything. You won't get another one of these unless you click yes.
+              </td>
+            </tr>
+            <tr>
+              <td class="pp-text" style="padding:16px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;">
+                Thanks for building with Pedal Playground,<br />Trav
+              </td>
+            </tr>
+            <tr>
+              <td class="pp-muted" style="padding:20px 20px 20px 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:500;line-height:17px;color:#87878c;">
+                You're getting this because you have an account at <a href="{{SITE_URL}}" style="color:#87878c;">pedalplayground.com</a>. <a href="{{UNSUBSCRIBE_URL}}" style="color:#87878c;">Unsubscribe</a>.<br />{{POSTAL_ADDRESS}}
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

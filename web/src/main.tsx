@@ -4,7 +4,9 @@ import "./index.css";
 import "./store/actionToasts";
 import { App } from "./App";
 import { startAnalytics } from "./lib/analytics";
+import { rememberFirstTouch } from "./lib/emailPrefs";
 
+rememberFirstTouch();
 startAnalytics();
 
 // iOS Safari pinches the whole page with gesture events, which touch-action doesn't stop. The canvas does its own pinch zoom.

@@ -1,13 +1,16 @@
 import { FOUNDING_NAME, PLAN_NAME } from "../lib/support";
 import { useEffect, useState } from "react";
 import { openBillingPortal } from "../lib/billing";
+import { EMAIL_UPDATES_HINT, EMAIL_UPDATES_LABEL, fetchEmailUpdates, saveEmailUpdates } from "../lib/emailPrefs";
 import { usernameAvailable, usernameFromEmail, usernameProblem } from "../lib/profiles";
+import { track } from "../lib/analytics";
 import { useAuth } from "../store/auth";
 import { useBilling } from "../store/billing";
 import { useUi } from "../store/ui";
 import { fieldError, fieldHelp, fieldInput as field, fieldLabel, fieldLabelText } from "./formText";
 import { Modal } from "./Modal";
 import { MIN_PASSWORD, SetPasswordForm } from "./SetPasswordForm";
+import { Switch } from "./Switch";
 
 /** Shaded, borderless fields, like the board panel's Details. */
 const primary = "h-9 w-full disabled:opacity-50 btn-primary";
@@ -65,6 +68,30 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
   /** Once they type in Username, the email stops filling it in. */
   const [usernameEdited, setUsernameEdited] = useState(false);
   const check = useUsernameCheck(username.trim());
+  /** Create Account's "Email Me Updates": off unless they turn it on. */
+  const [newUpdates, setNewUpdates] = useState(false);
+  /** Signed in: their saved choice, null until loaded (or when it can't be read). */
+  const [updates, setUpdates] = useState<boolean | null>(null);
+  const userId = user?.id;
+  useEffect(() => {
+    if (!userId) return;
+    let cancelled = false;
+    void fetchEmailUpdates(userId).then((v) => !cancelled && setUpdates(v));
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
+  const toggleUpdates = async () => {
+    if (!userId || updates === null) return;
+    const next = !updates;
+    setUpdates(next);
+    setError(null);
+    const err = await saveEmailUpdates(userId, next);
+    if (err) {
+      setUpdates(!next);
+      setError(err);
+    } else track("email_updates", { on: next ? "yes" : "no", from: "account" });
+  };
 
   /** Create Account: the username starts as the email's name part, until they change it. */
   const changeNewEmail = (value: string) => {
@@ -124,7 +151,7 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
     const name = username.trim();
     setBusy(true);
     setError(null);
-    const res = await signUp(email.trim(), password, name);
+    const res = await signUp(email.trim(), password, name, newUpdates);
     setBusy(false);
     if (res.error) return setError(res.error);
     if (res.confirm) {
@@ -198,6 +225,11 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
             Change Password
           </button>
           {message && <p className="mt-2 text-sm text-ink-muted">{message}</p>}
+          {updates !== null && (
+            <div className="mt-4">
+              <Switch on={updates} onClick={() => void toggleUpdates()} title={EMAIL_UPDATES_LABEL} hint={EMAIL_UPDATES_HINT} />
+            </div>
+          )}
           {billingEnabled && entitlements && (
             <div className="mt-4 rounded-control bg-surface-hover p-3">
               <div className="text-sm font-medium">{entitlements.plan === "pro" ? (entitlements.lifetime ? FOUNDING_NAME : PLAN_NAME) : "Free Plan"}</div>
@@ -360,6 +392,7 @@ export function AccountDialog({ onClose, initialTab = "signin" }: { onClose: () 
                 onChange={(e) => setPassword(e.target.value)}
                 className={`${field} mb-4`}
               />
+              <Switch on={newUpdates} onClick={() => setNewUpdates(!newUpdates)} title={EMAIL_UPDATES_LABEL} hint={EMAIL_UPDATES_HINT} />
               <button
                 type="submit"
                 disabled={!check.ok || !emailOk || password.length < MIN_PASSWORD || busy}
