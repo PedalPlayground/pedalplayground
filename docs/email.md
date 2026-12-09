@@ -46,9 +46,8 @@ where p.updates and u.banned_until is null;
 
 ## One-time opt-in email
 
-`docs/news-optin-email.html` (same layout as the auth emails): the site's social.jpg as a hero, what's new, three
-Gallery boards (picked at send time: most liked lately, not Trav's own, PNG/JPEG thumbnails), then a "Yes, keep me
-posted" button.
+`docs/news-optin-email.html` (same layout as the auth emails): what's new, one row per feature with a small image
+(`web/public/email/feature-*.png`, drawn from `docs/email-features.html` at 2x), then a "Yes, keep me posted" button.
 Sent once to every account; after that only to accounts with `updates` on. Send it from a separate subdomain
 (`news.pedalplayground.com`, verified in Resend) so spam complaints can't hurt sign-in email from `mail.`. Every send
 needs the postal address in the footer (CAN-SPAM).
