@@ -3,7 +3,9 @@
   Subject: Pedal Playground got a big update (and a quick question)
   From: Trav at Pedal Playground <trav@news.pedalplayground.com>
   Placeholders: {{SITE_URL}}, {{USERNAME}}, {{OPTIN_URL}} (= SITE_URL/?email=subscribe&t=<token>),
-  {{UNSUBSCRIBE_URL}} (= the email-prefs function ?t=<token>), {{POSTAL_ADDRESS}}.
+  {{UNSUBSCRIBE_URL}} (= the email-prefs function ?t=<token>), {{POSTAL_ADDRESS}},
+  BOARD1..3 _IMG/_URL/_NAME/_BY: three Gallery boards picked at send time (most liked lately, not Trav's own; PNG or
+  JPEG thumbnails, since Outlook can't show WebP). _BY is "by <username>", _URL the board's share link.
   Same layout as docs/auth-email-template.html; keep them in step.
 -->
 <!doctype html>
@@ -27,6 +29,7 @@
         .pp-text { color: #ececf1 !important; }
         .pp-muted { color: #9a9ca8 !important; }
         .pp-code { background-color: #26272e !important; color: #ececf1 !important; }
+        .pp-thumb { background-color: #26272e !important; }
         .pp-button { background-color: #6c6cff !important; }
         .pp-logo-light { display: none !important; }
         .pp-logo-dark { display: block !important; }
@@ -50,6 +53,11 @@
                 <!--<![endif]-->
               </td>
             </tr>
+            <tr>
+              <td style="padding:0;">
+                <a href="{{SITE_URL}}/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12" style="text-decoration:none;"><img src="{{SITE_URL}}/social.jpg" width="520" alt="Dozens of pedals laid out on the Pedal Playground canvas" style="display:block;width:100%;max-width:520px;height:auto;border:0;outline:none;" /></a>
+              </td>
+            </tr>
                         <tr>
               <td class="pp-text" style="padding:20px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;">
                 Hi {{USERNAME}},
@@ -66,7 +74,46 @@
               </td>
             </tr>
             <tr>
-              <td class="pp-text" style="padding:6px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;">
+              <td class="pp-text" style="padding:10px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;line-height:17px;letter-spacing:0.4px;text-transform:uppercase;color:#87878c;">
+                <span class="pp-muted">From the Gallery</span>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:10px 16px 0 16px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                  <tr>
+                    <td class="pp-board" width="33%" valign="top" style="padding:0 4px;">
+                      <a href="{{BOARD1_URL}}" style="text-decoration:none;display:block;">
+                        <div class="pp-thumb" style="background-color:#f6f7f9;border-radius:6px;padding:8px;"><img src="{{BOARD1_IMG}}" width="140" alt="{{BOARD1_NAME}}" style="display:block;width:100%;height:auto;border:0;outline:none;" /></div>
+                        <div class="pp-text" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;line-height:17px;color:#000000;padding-top:6px;">{{BOARD1_NAME}}</div>
+                        <div class="pp-muted" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:500;line-height:16px;color:#87878c;">{{BOARD1_BY}}</div>
+                      </a>
+                    </td>
+                    <td class="pp-board" width="33%" valign="top" style="padding:0 4px;">
+                      <a href="{{BOARD2_URL}}" style="text-decoration:none;display:block;">
+                        <div class="pp-thumb" style="background-color:#f6f7f9;border-radius:6px;padding:8px;"><img src="{{BOARD2_IMG}}" width="140" alt="{{BOARD2_NAME}}" style="display:block;width:100%;height:auto;border:0;outline:none;" /></div>
+                        <div class="pp-text" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;line-height:17px;color:#000000;padding-top:6px;">{{BOARD2_NAME}}</div>
+                        <div class="pp-muted" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:500;line-height:16px;color:#87878c;">{{BOARD2_BY}}</div>
+                      </a>
+                    </td>
+                    <td class="pp-board" width="33%" valign="top" style="padding:0 4px;">
+                      <a href="{{BOARD3_URL}}" style="text-decoration:none;display:block;">
+                        <div class="pp-thumb" style="background-color:#f6f7f9;border-radius:6px;padding:8px;"><img src="{{BOARD3_IMG}}" width="140" alt="{{BOARD3_NAME}}" style="display:block;width:100%;height:auto;border:0;outline:none;" /></div>
+                        <div class="pp-text" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:13px;font-weight:600;line-height:17px;color:#000000;padding-top:6px;">{{BOARD3_NAME}}</div>
+                        <div class="pp-muted" style="font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:12px;font-weight:500;line-height:16px;color:#87878c;">{{BOARD3_BY}}</div>
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:12px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:14px;font-weight:600;line-height:18px;">
+                <a href="{{SITE_URL}}/gallery/?utm_source=email&amp;utm_medium=email&amp;utm_campaign=optin_2026_12" style="color:#5c62fc;text-decoration:none;">See more boards &rarr;</a>
+              </td>
+            </tr>
+            <tr>
+              <td class="pp-text" style="padding:20px 20px 0 20px;font-family:'DM Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;font-size:15px;font-weight:500;line-height:21px;color:#000000;">
                 <strong style="font-weight:600;">Quick question:</strong> want an email about once a month with new pedals, standout boards and new features?
               </td>
             </tr>
