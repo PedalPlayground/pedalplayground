@@ -8283,6 +8283,13 @@
 	},
 	{
 		"Brand": "Caroline",
+		"Name": "24k Golden Pizza",
+		"Width": 3.7,
+		"Height": 4.89,
+		"Image": "caroline-24k-golden-pizza.png"
+	},
+	{
+		"Brand": "Caroline",
 		"Name": "Aaron Graves Overdrive",
 		"Width": 2.6,
 		"Height": 5.08,
@@ -8518,6 +8525,13 @@
 		"Width": 3.7,
 		"Height": 4.89,
 		"Image": "caroline-parabola-throwback.png"
+	},
+	{
+		"Brand": "Caroline",
+		"Name": "Parks & Wreck",
+		"Width": 3.7,
+		"Height": 4.89,
+		"Image": "caroline-parks-and-wreck.png"
 	},
 	{
 		"Brand": "Caroline",
@@ -51535,6 +51549,20 @@
 		"Image": "sonisfact-vos82.png"
 	},
 	{
+		"Brand": "Sonulab",
+		"Name": "StompStation CORE",
+		"Width": 2.73,
+		"Height": 3.62,
+		"Image": "sonulab-stompstation-core.png"
+	},
+	{
+		"Brand": "Sonulab",
+		"Name": "StompStation PRO",
+		"Width": 7.03,
+		"Height": 3.35,
+		"Image": "sonulab-stompstation-pro.png"
+	},
+	{
 		"Brand": "SoundLad",
 		"Name": "Belter Skelter",
 		"Width": 2.5,
@@ -56308,6 +56336,13 @@
 		"Width": 4.04,
 		"Height": 4.8,
 		"Image": "toneelec-animalizzer.png"
+	},
+	{
+		"Brand": "TONE3000 x Daisy Audio",
+		"Name": "DIY Pedal",
+		"Width": 5.7,
+		"Height": 4.98,
+		"Image": "tone3k-diy-pedal.png"
 	},
 	{
 		"Brand": "Tone Charm Audio",
