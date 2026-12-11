@@ -12433,6 +12433,27 @@
 		"Image": "darkglass-vintage-ultra.png"
 	},
 	{
+		"Brand": "David Allen Pickups",
+		"Name": "Bazooka Overdrive",
+		"Width": 2.67,
+		"Height": 4.5,
+		"Image": "david-allen-bazooka-overdrive.png"
+	},
+	{
+		"Brand": "David Allen Pickups",
+		"Name": "The Sheriff Overdrive",
+		"Width": 2.67,
+		"Height": 4.5,
+		"Image": "david-allen-the-sheriff-overdrive.png"
+	},
+	{
+		"Brand": "David Allen Pickups",
+		"Name": "Voodoo 69 Fuzz",
+		"Width": 2.67,
+		"Height": 4.5,
+		"Image": "david-allen-voodoo-69-fuzz.png"
+	},
+	{
 		"Brand": "Dawner Prince",
 		"Name": "Boonar",
 		"Width": 4.81,
