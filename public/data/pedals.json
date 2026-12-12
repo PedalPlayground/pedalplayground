@@ -14449,6 +14449,14 @@
 		"Image": "doremidi-midi-thru-to-trs.png"
 	},
 	{
+		"Brand": "DOREMiDi",
+		"Name": "MPC-10 MIDI Pedal Converter",
+		"Width": 2.76,
+		"Height": 1.73,
+		"Image": "doremidi-mpc-10.png",
+		"Type": "Utility"
+	},
+	{
 		"Brand": "Double Pony",
 		"Name": "Bareback",
 		"Width": 4.7,
@@ -36847,6 +36855,14 @@
 		"Width": 3.97,
 		"Height": 10,
 		"Image": "mission-ep1.png"
+	},
+	{
+		"Brand": "Mission",
+		"Name": "EP-1 Spring Load (Red)",
+		"Width": 3.92,
+		"Height": 9.88,
+		"Image": "mission-ep-1-spring-load-red.png",
+		"Type": "Volume / Expression"
 	},
 	{
 		"Brand": "Mission",
