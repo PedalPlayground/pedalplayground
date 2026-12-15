@@ -11405,6 +11405,13 @@
 	},
 	{
 		"Brand": "Crazy Tube Circuits",
+		"Name": "Flight Recorder",
+		"Width": 4.8,
+		"Height": 3.78,
+		"Image": "ctc-flight-recorder.png"
+	},
+	{
+		"Brand": "Crazy Tube Circuits",
 		"Name": "Golden Ratio",
 		"Width": 2.6,
 		"Height": 4.9,
@@ -11500,6 +11507,13 @@
 		"Width": 2.68,
 		"Height": 4.5,
 		"Image": "ctc-rapture.png"
+	},
+	{
+		"Brand": "Crazy Tube Circuits",
+		"Name": "RMT Remote Control Dual Footswitch",
+		"Width": 3.7,
+		"Height": 1.63,
+		"Image": "ctc-rmt.png"
 	},
 	{
 		"Brand": "Crazy Tube Circuits",
@@ -11629,17 +11643,24 @@
 	},
 	{
 		"Brand": "Crazy Tube Circuits",
-		"Name": "XT",
-		"Width": 2,
-		"Height": 2.14,
-		"Image": "ctc-xt.png"
-	},
-	{
-		"Brand": "Crazy Tube Circuits",
 		"Name": "XT (Sidekick)",
 		"Width": 2,
 		"Height": 2.14,
 		"Image": "ctc-xt-sidekick.png"
+	},
+	{
+		"Brand": "Crazy Tube Circuits",
+		"Name": "XT (Triptychon)",
+		"Width": 2,
+		"Height": 2.14,
+		"Image": "ctc-xt-triptychon.png"
+	},
+	{
+		"Brand": "Crazy Tube Circuits",
+		"Name": "XT (Unobtainium)",
+		"Width": 2,
+		"Height": 2.14,
+		"Image": "ctc-xt.png"
 	},
 	{
 		"Brand": "Crazy Tube Circuits",
@@ -29954,6 +29975,48 @@
 		"Image": "jhs-troika-yellow.png"
 	},
 	{
+		"Brand": "Jinx",
+		"Name": "Botox",
+		"Width": 2.69,
+		"Height": 4.53,
+		"Image": "jinx-botox.png"
+	},
+	{
+		"Brand": "Jinx",
+		"Name": "Bluefin Chorus",
+		"Width": 2.69,
+		"Height": 4.53,
+		"Image": "jinx-bluefin-chorus.png"
+	},
+	{
+		"Brand": "Jinx",
+		"Name": "Cheetah Drive",
+		"Width": 2.69,
+		"Height": 4.53,
+		"Image": "jinx-cheetah-drive.png"
+	},
+	{
+		"Brand": "Jinx",
+		"Name": "Dentist",
+		"Width": 2.69,
+		"Height": 4.53,
+		"Image": "jinx-dentist.png"
+	},
+	{
+		"Brand": "Jinx",
+		"Name": "Dister",
+		"Width": 2.69,
+		"Height": 4.53,
+		"Image": "jinx-dister.png"
+	},
+	{
+		"Brand": "Jinx",
+		"Name": "Pump Preamp",
+		"Width": 2.69,
+		"Height": 4.53,
+		"Image": "jinx-pump-preamp.png"
+	},
+	{
 		"Brand": "Joe Gore",
 		"Name": "Cult",
 		"Width": 2.6,
@@ -32857,6 +32920,13 @@
 		"Width": 3.05,
 		"Height": 6.38,
 		"Image": "klowra-mantra.png"
+	},
+	{
+		"Brand": "Klowra",
+		"Name": "Posthaze",
+		"Width": 2.78,
+		"Height": 4.9,
+		"Image": "klowra-posthaze.png"
 	},
 	{
 		"Brand": "Klowra",
@@ -38562,6 +38632,13 @@
 		"Width": 1.67,
 		"Height": 3.75,
 		"Image": "mooer-varimolo.png"
+	},
+	{
+		"Brand": "Mooer",
+		"Name": "VE200",
+		"Width": 5.94,
+		"Height": 4.66,
+		"Image": "mooer-ve200.png"
 	},
 	{
 		"Brand": "Mooer",
