@@ -14975,6 +14975,13 @@
 	},
 	{
 		"Brand": "Drolo",
+		"Name": "Kanopi",
+		"Width": 7.4,
+		"Height": 4.85,
+		"Image": "drolo-kanopi.png"
+	},
+	{
+		"Brand": "Drolo",
 		"Name": "Lilac Cloud",
 		"Width": 3.7,
 		"Height": 4.95,
@@ -19546,6 +19553,13 @@
 	},
 	{
 		"Brand": "Endorphines",
+		"Name": "Evil Pet",
+		"Width": 7.48,
+		"Height": 4.89,
+		"Image": "endorphines-evil-pet.png"
+	},
+	{
+		"Brand": "Endorphines",
 		"Name": "Ghost",
 		"Width": 7.48,
 		"Height": 4.89,
@@ -19564,6 +19578,27 @@
 		"Width": 4.95,
 		"Height": 4.89,
 		"Image": "endorphines-golden-master-silver.png"
+	},
+	{
+		"Brand": "Endorphines",
+		"Name": "Pacific",
+		"Width": 3.3,
+		"Height": 4.84,
+		"Image": "endorphines-pacific.png"
+	},
+	{
+		"Brand": "Endorphines",
+		"Name": "Plus 3 (Classic Silver)",
+		"Width": 2,
+		"Height": 4.56,
+		"Image": "endorphines-plus3-silver.png"
+	},
+	{
+		"Brand": "Endorphines",
+		"Name": "Plus 3 (Midnight Blue)",
+		"Width": 2,
+		"Height": 4.56,
+		"Image": "endorphines-plus3-blue.png"
 	},
 	{
 		"Brand": "Engl",
