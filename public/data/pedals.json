@@ -21036,6 +21036,13 @@
 		"Image": "flamma-fx100.png"
 	},
 	{
+		"Brand": "Flamma",
+		"Name": "Tone Go",
+		"Width": 6.61,
+		"Height": 7.28,
+		"Image": "flamma-tone-go.png"
+	},
+	{
 		"Brand": "Floating Forest",
 		"Name": "Dream Eater",
 		"Width": 1.9,
@@ -22007,6 +22014,13 @@
 		"Width": 2.8,
 		"Height": 4.53,
 		"Image": "freethetone-integrated-gate.png"
+	},
+	{
+		"Brand": "Free The Tone",
+		"Name": "Integrated Gate EX IGX-2N",
+		"Width": 4.72,
+		"Height": 3.96,
+		"Image": "freethetone-igx2n.png"
 	},
 	{
 		"Brand": "Free The Tone",
@@ -49844,15 +49858,36 @@
 		"Brand": "Seymour Duncan",
 		"Name": "PowerStage 170",
 		"Width": 5,
-		"Height": 5.19,
+		"Height": 5.18,
 		"Image": "seymour-duncan-powerstage-170.png"
+	},
+	{
+		"Brand": "Seymour Duncan",
+		"Name": "PowerStage 100 Stereo",
+		"Width": 6.2,
+		"Height": 5.18,
+		"Image": "seymour-duncan-powerstage-100-stereo.png"
 	},
 	{
 		"Brand": "Seymour Duncan",
 		"Name": "PowerStage 200",
 		"Width": 6.2,
-		"Height": 5,
+		"Height": 5.18,
 		"Image": "seymour-duncan-powerstage-200.png"
+	},
+	{
+		"Brand": "Seymour Duncan",
+		"Name": "PowerStage 200 (Black)",
+		"Width": 6.2,
+		"Height": 5.18,
+		"Image": "seymour-duncan-powerstage-200-black.png"
+	},
+	{
+		"Brand": "Seymour Duncan",
+		"Name": "PowerStage 200 (White)",
+		"Width": 6.2,
+		"Height": 5.18,
+		"Image": "seymour-duncan-powerstage-200-white.png"
 	},
 	{
 		"Brand": "Seymour Duncan",
