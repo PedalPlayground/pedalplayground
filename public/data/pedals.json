@@ -56751,6 +56751,62 @@
 		"Image": "tubeworks-bk-butler-real-tube.png"
 	},
 	{
+		"Brand": "Tubes And Tone",
+		"Name": "Beer Head",
+		"Width": 2.55,
+		"Height": 4.92,
+		"Image": "tubesandtone-beerhead.png"
+	},		
+	{
+		"Brand": "Tubes And Tone",
+		"Name": "Beer Head Blackout Edition",
+		"Width": 2.55,
+		"Height": 4.92,
+		"Image": "tubesandtone-beerheadblackoutedition.png"
+	},	
+	{
+		"Brand": "Tubes And Tone",
+		"Name": "Ice Creamer",
+		"Width": 2.55,
+		"Height": 4.92,
+		"Image": "tubesandtone-icecreamer.png"
+	},	
+	{
+		"Brand": "Tubes And Tone",
+		"Name": "Ice Creamer Blackout Edition",
+		"Width": 2.55,
+		"Height": 4.92,
+		"Image": "tubesandtone-icecreamerblackoutedition.png"
+	},
+	{
+		"Brand": "Tubes And Tone",
+		"Name": "Natcha",
+		"Width": 2.55,
+		"Height": 4.92,
+		"Image": "tubesandtone-natcha.png"
+	},
+	{
+		"Brand": "Tubes And Tone",
+		"Name": "Natcha Blackout Edition",
+		"Width": 2.55,
+		"Height": 4.92,
+		"Image": "tubesandtone-natchablackoutedition.png"
+	},
+		{
+		"Brand": "Tubes And Tone",
+		"Name": "Octo-Puzz",
+		"Width": 2.55,
+		"Height": 4.92,
+		"Image": "tubesandtone-octopuzz.png"
+	},
+		{
+		"Brand": "Tubes And Tone",
+		"Name": "Octo-Puzz Blackout Edition",
+		"Width": 2.55,
+		"Height": 4.92,
+		"Image": "tubesandtone-octopuzzblackoutedition.png"
+	},
+	{
 		"Brand": "Tuesday Experiments",
 		"Name": "EXP. 1112 Sonic Drive Discrete",
 		"Width": 2.24,
