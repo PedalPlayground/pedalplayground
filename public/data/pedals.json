@@ -62176,6 +62176,13 @@
 		"Image": "xotic-x-blender.png"
 	},
 	{
+		"Brand": "Xrecer",
+		"Name": "XR1",
+		"Width": 13.82,
+		"Height": 10.14,
+		"Image": "xrecer-xr1.png"
+	},
+	{
 		"Brand": "Xsonic",
 		"Name": "Airstep",
 		"Width": 11.81,
